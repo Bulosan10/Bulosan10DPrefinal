@@ -1,11 +1,6 @@
 # Environment variables — never commit secrets
 .env
 
-# Database
-*.db
-*.sqlite
-*.sqlite3
-
 # Python cache
 __pycache__/
 *.py[cod]
