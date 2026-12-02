@@ -261,8 +261,17 @@ def login():
     email    = request.form.get('email')
     password = request.form.get('password')
 
-    # Only check regular users from this route
     conn = get_db_connection()
+
+    # Check admins first — if admin credentials are entered anywhere, go to dashboard
+    admin = conn.execute('SELECT * FROM admins WHERE email = ? AND password = ?',
+                         (email, password)).fetchone()
+    if admin:
+        conn.close()
+        session['admin_id'] = admin['id']
+        return redirect(url_for('admin_dashboard'))
+
+    # Regular user check
     user = conn.execute('SELECT * FROM users WHERE email = ? AND password = ?',
                         (email, password)).fetchone()
     conn.close()
