@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Apex Predator</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; }
+
+    header {
+      background: linear-gradient(to right, #111827, #1f2937);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #dc2626;
+    }
+    .logo { display: flex; align-items: center; gap: 0.75rem; }
+    .logo-icon { background: #dc2626; padding: 0.5rem; border-radius: 0.5rem; }
+    .logo-icon svg { width: 1.5rem; height: 1.5rem; color: white; display: block; }
+    .logo h1 { font-size: 1.25rem; font-weight: 700; color: white; }
+    .logo p { font-size: 0.7rem; color: #9ca3af; }
+    .logout-btn {
+      background: #dc2626; color: white; padding: 0.5rem 1.25rem;
+      border-radius: 0.375rem; text-decoration: none; font-size: 0.875rem; font-weight: 600;
+    }
+    .logout-btn:hover { background: #b91c1c; }
+
+    /* Flash */
+    .flash { padding: 0.75rem 1.5rem; margin: 1rem 2rem 0; border-radius: 0.5rem; color: white; font-size: 0.875rem; }
+    .flash-success { background: #10b981; }
+    .flash-danger  { background: #dc2626; }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      padding: 1.5rem 2rem;
+    }
+    @media(max-width:768px){ .stats-grid { grid-template-columns: repeat(2,1fr); } }
+    .stat-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .stat-card .num { font-size: 2rem; font-weight: 800; color: #dc2626; }
+    .stat-card .lbl { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.25rem; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 0; padding: 0 2rem; border-bottom: 1px solid #334155; }
+    .tab-btn {
+      padding: 0.875rem 1.5rem;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { color: #e2e8f0; }
+    .tab-btn.active { color: #dc2626; border-bottom-color: #dc2626; }
+
+    /* Tab content */
+    .tab-content { display: none; padding: 1.5rem 2rem; }
+    .tab-content.active { display: block; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; background: #1e293b; border: 1px solid #334155; border-radius: 0.75rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    thead { background: #0f172a; }
+    thead th { padding: 0.875rem 1rem; text-align: left; color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+    tbody tr { border-top: 1px solid #334155; transition: background 0.15s; }
+    tbody tr:hover { background: rgba(220,38,38,0.05); }
+    tbody td { padding: 0.875rem 1rem; color: #cbd5e1; vertical-align: middle; }
+    .td-bold { font-weight: 600; color: #f1f5f9; }
+    .td-red { color: #f87171; font-weight: 700; }
+
+    .badge {
+      display: inline-block; padding: 0.2rem 0.65rem; border-radius: 9999px;
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+    }
+    .badge-confirmed { background: rgba(16,185,129,0.15); color: #10b981; }
+    .badge-pending   { background: rgba(245,158,11,0.15);  color: #f59e0b; }
+    .badge-cancelled { background: rgba(239,68,68,0.15);   color: #ef4444; }
+
+    /* Status update form */
+    .status-form { display: flex; gap: 0.5rem; align-items: center; }
+    .status-select {
+      background: #0f172a; border: 1px solid #475569; color: #e2e8f0;
+      padding: 0.3rem 0.5rem; border-radius: 0.375rem; font-size: 0.75rem; cursor: pointer;
+    }
+    .update-btn {
+      background: #dc2626; color: white; border: none; padding: 0.3rem 0.75rem;
+      border-radius: 0.375rem; font-size: 0.75rem; cursor: pointer; font-weight: 600;
+    }
+    .update-btn:hover { background: #b91c1c; }
+
+    .empty { text-align: center; padding: 3rem; color: #475569; }
+
+    .section-title { font-size: 1rem; font-weight: 700; color: #f1f5f9; margin-bottom: 1rem; }
+    .msg-text { max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Events management */
+    .events-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: .75rem; }
+    .btn-add-event { background: #10b981; color: #fff; border: none; padding: .5rem 1.1rem; border-radius: .375rem; font-size: .875rem; font-weight: 600; cursor: pointer; }
+    .btn-add-event:hover { background: #059669; }
+    .btn-del-event { background: #dc2626; color: #fff; border: none; padding: .3rem .7rem; border-radius: .375rem; font-size: .75rem; font-weight: 600; cursor: pointer; }
+    .btn-del-event:hover { background: #b91c1c; }
+
+    /* Add event modal */
+    dialog { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); margin: 0; padding: 0; border: none; border-radius: .75rem; overflow: hidden; max-width: 520px; width: 94%; background: #1e293b; color: #e2e8f0; }
+    dialog::backdrop { background: rgba(0,0,0,.65); backdrop-filter: blur(4px); }
+    .dlg-head { background: linear-gradient(135deg,#111827,#7f1d1d); padding: 1.1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    .dlg-head h3 { font-size: 1rem; font-weight: 700; color: #fff; }
+    .dlg-close { background: none; border: none; color: #9ca3af; font-size: 1.4rem; cursor: pointer; line-height: 1; }
+    .dlg-body { padding: 1.25rem 1.5rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .fg label { display: block; font-size: .75rem; font-weight: 600; color: #94a3b8; margin-bottom: .3rem; text-transform: uppercase; letter-spacing: .04em; }
+    .fg input { width: 100%; background: #0f172a; border: 1px solid #475569; color: #e2e8f0; padding: .5rem .75rem; border-radius: .375rem; font-size: .875rem; }
+    .fg input:focus { outline: none; border-color: #dc2626; }
+    .btn-submit-event { width: 100%; margin-top: 1rem; padding: .75rem; background: #dc2626; color: #fff; border: none; border-radius: .5rem; font-weight: 700; font-size: .95rem; cursor: pointer; }
+    .btn-submit-event:hover { background: #b91c1c; }
+
+    /* Settings / Admin accounts */
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media(max-width:700px){ .settings-grid { grid-template-columns: 1fr; } }
+    .settings-card { background: #1e293b; border: 1px solid #334155; border-radius: .75rem; padding: 1.25rem; }
+    .settings-card h4 { font-size: .9rem; font-weight: 700; color: #f1f5f9; margin-bottom: 1rem; border-bottom: 1px solid #334155; padding-bottom: .6rem; }
+    .admin-row { display: flex; align-items: center; justify-content: space-between; padding: .6rem 0; border-bottom: 1px solid #1e293b; gap: .5rem; flex-wrap: wrap; }
+    .admin-row:last-child { border-bottom: none; }
+    .admin-info { font-size: .85rem; color: #cbd5e1; }
+    .admin-info span { font-size: .7rem; color: #64748b; display: block; }
+    .btn-edit-admin { background: #334155; color: #e2e8f0; border: none; padding: .3rem .7rem; border-radius: .375rem; font-size: .75rem; cursor: pointer; }
+    .btn-edit-admin:hover { background: #475569; }
+    .btn-del-admin { background: #7f1d1d; color: #fca5a5; border: none; padding: .3rem .7rem; border-radius: .375rem; font-size: .75rem; cursor: pointer; }
+    .btn-del-admin:hover { background: #dc2626; color: #fff; }
+    .edit-form { display: none; margin-top: .75rem; padding-top: .75rem; border-top: 1px solid #334155; }
+    .edit-form.show { display: block; }
+    .ef-row { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .5rem; }
+    .ef-row input { background: #0f172a; border: 1px solid #475569; color: #e2e8f0; padding: .4rem .6rem; border-radius: .375rem; font-size: .8rem; width: 100%; }
+    .ef-row input:focus { outline: none; border-color: #dc2626; }
+    .btn-save-admin { background: #dc2626; color: #fff; border: none; padding: .4rem .9rem; border-radius: .375rem; font-size: .8rem; font-weight: 600; cursor: pointer; }
+    .btn-save-admin:hover { background: #b91c1c; }
+    .add-admin-form .ef-row { grid-template-columns: 1fr 1fr; }
+    .hint-sm { font-size: .7rem; color: #64748b; margin-top: .25rem; }
+
+    /* Fighters management */
+    .fighter-thumb { width:2.5rem;height:2.5rem;border-radius:50%;object-fit:cover;border:2px solid #dc2626; }
+    .fighter-thumb-placeholder { width:2.5rem;height:2.5rem;border-radius:50%;background:#334155;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#94a3b8;border:2px solid #475569; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Apex Predator</h1>
+      <p>Admin Dashboard</p>
+    </div>
+  </div>
+  <a href="{{ url_for('admin_logout') }}" class="logout-btn">Logout</a>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="num">{{ orders | length }}</div>
+    <div class="lbl">Total Orders</div>
+  </div>
+  <div class="stat-card">
+    <div class="num">₱{{ "%.2f" | format(total_revenue) }}</div>
+    <div class="lbl">Total Revenue</div>
+  </div>
+  <div class="stat-card">
+    <div class="num">{{ users | length }}</div>
+    <div class="lbl">Registered Users</div>
+  </div>
+  <div class="stat-card">
+    <div class="num">{{ messages | length }}</div>
+    <div class="lbl">Contact Messages</div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('orders', this)">Orders ({{ orders | length }})</button>
+  <button class="tab-btn" onclick="showTab('messages', this)">Contact Messages ({{ messages | length }})</button>
+  <button class="tab-btn" onclick="showTab('users', this)">Users ({{ users | length }})</button>
+  <button class="tab-btn" onclick="showTab('events', this)">Events ({{ events | length }})</button>
+  <button class="tab-btn" onclick="showTab('fighters', this)">Fighters ({{ fighters | length }})</button>
+  <button class="tab-btn" onclick="showTab('settings', this)">⚙ Settings</button>
+</div>
+
+<!-- Orders Tab -->
+<div id="tab-orders" class="tab-content active">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem;">
+    <div class="section-title" style="margin:0;">All Ticket Orders</div>
+    <input type="text" id="orderSearch" placeholder="Search by customer name or email..." oninput="filterOrders()"
+      style="padding:.5rem 1rem;background:#0f172a;border:1px solid #475569;border-radius:.375rem;color:#e2e8f0;font-size:.875rem;width:280px;">
+  </div>
+  {% if orders %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Customer</th>
+          <th>Email</th>
+          <th>Event</th>
+          <th>Event Date</th>
+          <th>Venue</th>
+          <th>Ticket Type</th>
+          <th>Qty</th>
+          <th>Total</th>
+          <th>Purchased</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr class="order-row" data-customer="{{ o['first_name'] }} {{ o['last_name'] }} {{ o['user_email'] }}" style="text-transform:lowercase;">
+          <td>{{ o['id'] }}</td>
+          <td class="td-bold">{{ o['first_name'] }} {{ o['last_name'] }}</td>
+          <td>{{ o['user_email'] }}</td>
+          <td class="td-bold">{{ o['item'] }}</td>
+          <td>{{ o['event_date'] }}</td>
+          <td>{{ o['venue'] }}</td>
+          <td>{{ o['ticket_type'] }}</td>
+          <td>{{ o['quantity'] }}</td>
+          <td class="td-red">₱{{ "%.2f" | format(o['price']) }}</td>
+          <td>{{ o['date'] }}</td>
+          <td>
+            <span class="badge badge-{{ o['status'] | lower }}">{{ o['status'] }}</span>
+          </td>
+          <td>
+            <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;">
+              <form class="status-form" method="POST" action="{{ url_for('admin_update_order') }}">
+                <input type="hidden" name="order_id" value="{{ o['id'] }}">
+                <select name="status" class="status-select">
+                  <option value="Confirmed" {% if o['status'] == 'Confirmed' %}selected{% endif %}>Confirmed</option>
+                  <option value="Pending"   {% if o['status'] == 'Pending'   %}selected{% endif %}>Pending</option>
+                  <option value="Cancelled" {% if o['status'] == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+                <button type="submit" class="update-btn">Save</button>
+              </form>
+              <form method="POST" action="{{ url_for('admin_delete_order', order_id=o['id']) }}" onsubmit="return confirm('Delete this order permanently?')">
+                <button type="submit" class="update-btn" style="background:#7f1d1d;color:#fca5a5;">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No orders yet.</div>
+  {% endif %}
+</div>
+
+<!-- Messages Tab -->
+<div id="tab-messages" class="tab-content">
+  <div class="section-title">Contact / Feedback Messages</div>
+  {% if messages %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Subject</th>
+          <th>Booking Ref</th>
+          <th>Message</th>
+          <th>Received</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in messages %}
+        <tr>
+          <td>{{ m['id'] }}</td>
+          <td class="td-bold">{{ m['name'] }}</td>
+          <td>{{ m['email'] }}</td>
+          <td>{{ m['phone'] or '—' }}</td>
+          <td>{{ m['subject'] }}</td>
+          <td>
+            {% if m['refund_ref'] %}
+              <span style="font-family:monospace;font-size:.78rem;background:rgba(220,38,38,0.15);color:#dc2626;padding:.2rem .5rem;border-radius:.375rem;">{{ m['refund_ref'] }}</span>
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td class="msg-text" title="{{ m['message'] }}">{{ m['message'] }}</td>
+          <td>{{ m['submitted_at'] }}</td>
+          <td>
+            <div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;">
+              {% if m['refund_ref'] %}
+                {% if m['refund_status'] == 'Approved' %}
+                  <span style="background:#d1fae5;color:#065f46;padding:.2rem .6rem;border-radius:9999px;font-size:.72rem;font-weight:700;">✓ Approved</span>
+                {% else %}
+                  <form method="POST" action="{{ url_for('admin_approve_refund', message_id=m['id']) }}"
+                    onsubmit="return confirm('Approve refund for {{ m['refund_ref'] }}? This will cancel the booking.')">
+                    <button type="submit" style="background:#dc2626;color:white;border:none;padding:.3rem .75rem;border-radius:.375rem;font-size:.75rem;font-weight:600;cursor:pointer;">
+                      Approve Refund
+                    </button>
+                  </form>
+                {% endif %}
+              {% endif %}
+              <form method="POST" action="{{ url_for('admin_delete_message', message_id=m['id']) }}"
+                onsubmit="return confirm('Delete this message?')">
+                <button type="submit" style="background:#7f1d1d;color:#fca5a5;border:none;padding:.3rem .75rem;border-radius:.375rem;font-size:.75rem;font-weight:600;cursor:pointer;">
+                  Delete
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No messages yet.</div>
+  {% endif %}
+</div>
+
+<!-- Users Tab -->
+<div id="tab-users" class="tab-content">
+  <div class="section-title">Registered Users</div>
+  {% if users %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>First Name</th>
+          <th>Last Name</th>
+          <th>Email</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u['id'] }}</td>
+          <td class="td-bold">{{ u['first_name'] }}</td>
+          <td>{{ u['last_name'] }}</td>
+          <td>{{ u['email'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No users registered yet.</div>
+  {% endif %}
+</div>
+
+<!-- Events Tab -->
+<div id="tab-events" class="tab-content">
+  <div class="events-toolbar">
+    <div class="section-title" style="margin:0;">Manage Events</div>
+    <button class="btn-add-event" onclick="document.getElementById('addEventModal').showModal()">+ Add Event</button>
+  </div>
+  {% if events %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID / Slug</th>
+          <th>Event Name</th>
+          <th>Fighter 1</th>
+          <th>F1 Pic</th>
+          <th>Fighter 2</th>
+          <th>F2 Pic</th>
+          <th>Date</th>
+          <th>Venue</th>
+          <th>Ringside</th>
+          <th>VIP</th>
+          <th>General</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in events %}
+        <tr>
+          <td><code style="font-size:.75rem;color:#94a3b8;">{{ e.id }}</code></td>
+          <td class="td-bold">{{ e.name }}</td>
+          <td>{{ e.fighter1 }}</td>
+          <td>
+            {% if e.fighter1_pic %}
+              <div style="display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;">
+                <img src="{{ url_for('static', filename='uploads/' + e.fighter1_pic) }}" style="width:2rem;height:2rem;border-radius:50%;object-fit:cover;border:2px solid #dc2626;">
+                <form method="POST" action="{{ url_for('admin_remove_fighter_pic') }}" style="display:inline;">
+                  <input type="hidden" name="event_id" value="{{ e.id }}">
+                  <input type="hidden" name="field" value="fighter1_pic">
+                  <button type="submit" class="btn-del-event" style="padding:.15rem .4rem;font-size:.65rem;">✕</button>
+                </form>
+              </div>
+            {% else %}
+              <form method="POST" action="{{ url_for('admin_update_fighter_pic') }}" enctype="multipart/form-data" style="display:flex;align-items:center;gap:.3rem;">
+                <input type="hidden" name="event_id" value="{{ e.id }}">
+                <input type="hidden" name="field" value="fighter1_pic">
+                <input type="file" name="pic" accept="image/*" style="font-size:.65rem;color:#e2e8f0;max-width:110px;">
+                <button type="submit" class="update-btn" style="font-size:.65rem;padding:.2rem .4rem;">Upload</button>
+              </form>
+            {% endif %}
+          </td>
+          <td>{{ e.fighter2 }}</td>
+          <td>
+            {% if e.fighter2_pic %}
+              <div style="display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;">
+                <img src="{{ url_for('static', filename='uploads/' + e.fighter2_pic) }}" style="width:2rem;height:2rem;border-radius:50%;object-fit:cover;border:2px solid #dc2626;">
+                <form method="POST" action="{{ url_for('admin_remove_fighter_pic') }}" style="display:inline;">
+                  <input type="hidden" name="event_id" value="{{ e.id }}">
+                  <input type="hidden" name="field" value="fighter2_pic">
+                  <button type="submit" class="btn-del-event" style="padding:.15rem .4rem;font-size:.65rem;">✕</button>
+                </form>
+              </div>
+            {% else %}
+              <form method="POST" action="{{ url_for('admin_update_fighter_pic') }}" enctype="multipart/form-data" style="display:flex;align-items:center;gap:.3rem;">
+                <input type="hidden" name="event_id" value="{{ e.id }}">
+                <input type="hidden" name="field" value="fighter2_pic">
+                <input type="file" name="pic" accept="image/*" style="font-size:.65rem;color:#e2e8f0;max-width:110px;">
+                <button type="submit" class="update-btn" style="font-size:.65rem;padding:.2rem .4rem;">Upload</button>
+              </form>
+            {% endif %}
+          </td>
+          <td>{{ e.date }}</td>
+          <td>{{ e.venue }}</td>
+          <td class="td-red">₱{{ e.prices.ringside }}</td>
+          <td class="td-red">₱{{ e.prices.vip }}</td>
+          <td class="td-red">₱{{ e.prices.general }}</td>
+          <td>
+            <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+              <button class="btn-add-event" style="font-size:.75rem;padding:.3rem .7rem;background:#3b82f6;"
+                onclick="openEditEvent('{{ e.id }}','{{ e.name|replace("'","\\'") }}','{{ e.fighter1|replace("'","\\'") }}','{{ e.fighter2|replace("'","\\'") }}','{{ e.date|replace("'","\\'") }}','{{ e.venue|replace("'","\\'") }}','{{ e.prices.ringside }}','{{ e.prices.vip }}','{{ e.prices.general }}','{{ e.featured|int }}','{{ e.upcoming|int if e.upcoming is defined else 0 }}','{{ (e.weight_class or "Heavyweight")|replace("'","\\'") }}')">
+                Edit
+              </button>
+              <form method="POST" action="{{ url_for('admin_delete_event', event_id=e.id) }}" onsubmit="return confirm('Delete event? Existing bookings are kept.')">
+                <button type="submit" class="btn-del-event">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No events yet. Add one above.</div>
+  {% endif %}
+</div>
+
+<!-- Fighters Tab -->
+<div id="tab-fighters" class="tab-content">
+  <div class="events-toolbar">
+    <div class="section-title" style="margin:0;">Manage Fighters</div>
+    <button class="btn-add-event" onclick="document.getElementById('addFighterModal').showModal()">+ Add Fighter</button>
+  </div>
+  {% if fighters %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Photo</th>
+          <th>Name</th>
+          <th>Nickname</th>
+          <th>Division</th>
+          <th>Record</th>
+          <th>Rank</th>
+          <th>Power</th>
+          <th>Speed</th>
+          <th>Photo Actions</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in fighters %}
+        <tr>
+          <td>
+            {% if f['photo'] %}
+              <img src="{{ url_for('static', filename='uploads/' + f['photo']) }}" class="fighter-thumb">
+            {% else %}
+              <div class="fighter-thumb-placeholder">N/A</div>
+            {% endif %}
+          </td>
+          <td class="td-bold">{{ f['name'] }}</td>
+          <td>{{ f['nickname'] or '—' }}</td>
+          <td>{{ f['division'] }}</td>
+          <td>{{ f['record'] }}</td>
+          <td><span class="badge badge-confirmed">{{ f['rank_label'] }}</span></td>
+          <td>{{ f['power'] }}%</td>
+          <td>{{ f['speed'] }}%</td>
+          <td>
+            {% if f['photo'] %}
+              <form method="POST" action="{{ url_for('admin_remove_fighter_photo') }}" style="display:inline;">
+                <input type="hidden" name="fighter_id" value="{{ f['id'] }}">
+                <button type="submit" class="btn-del-event">Remove Photo</button>
+              </form>
+            {% else %}
+              <form method="POST" action="{{ url_for('admin_update_fighter_photo') }}" enctype="multipart/form-data" style="display:flex;align-items:center;gap:.4rem;">
+                <input type="hidden" name="fighter_id" value="{{ f['id'] }}">
+                <input type="file" name="photo" accept="image/*" style="font-size:.7rem;color:#e2e8f0;max-width:130px;">
+                <button type="submit" class="update-btn" style="font-size:.7rem;padding:.25rem .5rem;">Upload</button>
+              </form>
+            {% endif %}
+          </td>
+          <td>
+            <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+              <button class="btn-add-event" style="font-size:.75rem;padding:.3rem .7rem;background:#3b82f6;"
+                onclick="openEditFighter({{ f['id'] }},'{{ f['name']|replace("'","\\'") }}','{{ (f['nickname'] or '')|replace("'","\\'") }}','{{ f['division']|replace("'","\\'") }}','{{ f['record']|replace("'","\\'") }}','{{ (f['rank_label'] or '')|replace("'","\\'") }}','{{ f['power'] }}','{{ f['speed'] }}','{{ (f['bio'] or '')|replace("'","\\'") }}')">
+                Edit
+              </button>
+              <form method="POST" action="{{ url_for('admin_delete_fighter', fighter_id=f['id']) }}" onsubmit="return confirm('Delete fighter {{ f['name'] }}?')">
+                <button type="submit" class="btn-del-event">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No fighters yet. Add one above.</div>
+  {% endif %}
+</div>
+
+<!-- Add Fighter Modal -->
+<dialog id="addFighterModal">
+  <div class="dlg-head">
+    <h3>Add New Fighter</h3>
+    <button class="dlg-close" onclick="document.getElementById('addFighterModal').close()">×</button>
+  </div>
+  <div class="dlg-body" style="max-height:80vh;overflow-y:auto;">
+    <form method="POST" action="{{ url_for('admin_add_fighter') }}" enctype="multipart/form-data">
+      <div class="form-grid">
+        <div class="fg full">
+          <label>Full Name</label>
+          <input type="text" name="name" placeholder='Mike "Thunder" Johnson' required>
+        </div>
+        <div class="fg">
+          <label>Nickname</label>
+          <input type="text" name="nickname" placeholder="Thunder">
+        </div>
+        <div class="fg">
+          <label>Division</label>
+          <select name="division" style="width:100%;padding:.5rem .75rem;background:#0f172a;border:1px solid #334155;border-radius:.375rem;color:#e2e8f0;font-size:.875rem;">
+            <option value="P4P">P4P</option>
+            <option value="Heavyweight">Heavyweight</option>
+            <option value="Lightweight">Lightweight</option>
+            <option value="Welterweight">Welterweight</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Record</label>
+          <input type="text" name="record" placeholder="28-0-0 (22 KO)">
+        </div>
+        <div class="fg">
+          <label>Rank Label</label>
+          <input type="text" name="rank_label" placeholder="Champion / Contender / Rising Star">
+        </div>
+        <div class="fg">
+          <label>Power (0-100)</label>
+          <input type="number" name="power" value="80" min="0" max="100">
+        </div>
+        <div class="fg">
+          <label>Speed (0-100)</label>
+          <input type="number" name="speed" value="80" min="0" max="100">
+        </div>
+        <div class="fg full">
+          <label>Photo</label>
+          <input type="file" name="photo" accept="image/*" style="color:#e2e8f0;">
+        </div>
+        <div class="fg full">
+          <label>Bio</label>
+          <input type="text" name="bio" placeholder="Short fighter biography...">
+        </div>
+      </div>
+      <button type="submit" class="btn-submit-event">Add Fighter</button>
+    </form>
+  </div>
+</dialog>
+
+<!-- Edit Fighter Modal -->
+<dialog id="editFighterModal">
+  <div class="dlg-head">
+    <h3>Edit Fighter</h3>
+    <button class="dlg-close" onclick="document.getElementById('editFighterModal').close()">×</button>
+  </div>
+  <div class="dlg-body" style="max-height:80vh;overflow-y:auto;">
+    <form method="POST" action="{{ url_for('admin_edit_fighter') }}" enctype="multipart/form-data">
+      <input type="hidden" name="fighter_id" id="edit_fighter_id">
+      <div class="form-grid">
+        <div class="fg full">
+          <label>Full Name</label>
+          <input type="text" name="name" id="ef_name" required>
+        </div>
+        <div class="fg">
+          <label>Nickname</label>
+          <input type="text" name="nickname" id="ef_nickname">
+        </div>
+        <div class="fg">
+          <label>Division</label>
+          <select name="division" id="ef_division" style="width:100%;padding:.5rem .75rem;background:#0f172a;border:1px solid #334155;border-radius:.375rem;color:#e2e8f0;font-size:.875rem;">
+            <option value="P4P">P4P</option>
+            <option value="Heavyweight">Heavyweight</option>
+            <option value="Lightweight">Lightweight</option>
+            <option value="Welterweight">Welterweight</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Record</label>
+          <input type="text" name="record" id="ef_record" placeholder="28-0-0 (22 KO)">
+        </div>
+        <div class="fg">
+          <label>Rank Label</label>
+          <input type="text" name="rank_label" id="ef_rank_label">
+        </div>
+        <div class="fg">
+          <label>Power (0-100)</label>
+          <input type="number" name="power" id="ef_power" min="0" max="100">
+        </div>
+        <div class="fg">
+          <label>Speed (0-100)</label>
+          <input type="number" name="speed" id="ef_speed" min="0" max="100">
+        </div>
+        <div class="fg full">
+          <label>New Photo (leave blank to keep current)</label>
+          <input type="file" name="photo" accept="image/*" style="color:#e2e8f0;">
+        </div>
+        <div class="fg full">
+          <label>Bio</label>
+          <input type="text" name="bio" id="ef_bio">
+        </div>
+      </div>
+      <button type="submit" class="btn-submit-event">Save Changes</button>
+    </form>
+  </div>
+</dialog>
+
+<!-- Settings Tab -->
+<div id="tab-settings" class="tab-content">
+  <div class="section-title">Admin Account Management</div>
+  <div class="settings-grid">
+
+    <!-- Existing admins -->
+    <div class="settings-card">
+      <h4>Admin Accounts</h4>
+      {% for a in admins %}
+      <div class="admin-row">
+        <div class="admin-info">
+          {{ a['email'] }}
+          <span>ID #{{ a['id'] }}{% if a['id'] == session.get('admin_id') %} — you{% endif %}</span>
+        </div>
+        <div style="display:flex;gap:.4rem;">
+          <button class="btn-edit-admin" onclick="toggleEdit({{ a['id'] }})">Edit</button>
+          {% if a['id'] != session.get('admin_id') %}
+          <form method="POST" action="{{ url_for('admin_delete_account', target_id=a['id']) }}" onsubmit="return confirm('Delete this admin account?')">
+            <button type="submit" class="btn-del-admin">Delete</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      <!-- Inline edit form -->
+      <div class="edit-form" id="edit-{{ a['id'] }}">
+        <form method="POST" action="{{ url_for('admin_update_account') }}">
+          <input type="hidden" name="admin_id" value="{{ a['id'] }}">
+          <div class="ef-row">
+            <input type="email" name="email" value="{{ a['email'] }}" placeholder="Email" required>
+            <input type="text" name="password" placeholder="New password (leave blank to keep)">
+          </div>
+          <p class="hint-sm">Leave password blank to keep the current one.</p>
+          <button type="submit" class="btn-save-admin" style="margin-top:.5rem;">Save Changes</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Add new admin -->
+    <div class="settings-card">
+      <h4>Add New Admin</h4>
+      <form method="POST" action="{{ url_for('admin_add_account') }}" class="add-admin-form">
+        <div class="ef-row">
+          <div>
+            <input type="email" name="email" placeholder="Email address" required style="width:100%;">
+          </div>
+          <div>
+            <input type="text" name="password" placeholder="Password" required style="width:100%;">
+          </div>
+        </div>
+        <button type="submit" class="btn-save-admin" style="margin-top:.75rem;width:100%;padding:.6rem;">Add Admin</button>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<!-- Add Event Modal -->
+<dialog id="addEventModal">
+  <div class="dlg-head">
+    <h3>Add New Event</h3>
+    <button class="dlg-close" onclick="document.getElementById('addEventModal').close()">×</button>
+  </div>
+  <div class="dlg-body">
+    <form method="POST" action="{{ url_for('admin_add_event') }}">
+      <div class="form-grid">
+        <div class="fg full">
+          <label>Event Name</label>
+          <input type="text" name="name" placeholder="Championship Showdown" required>
+        </div>
+        <div class="fg">
+          <label>Fighter 1</label>
+          <select name="fighter1" id="f1Select" required style="width:100%;padding:.5rem .75rem;background:#0f172a;border:1px solid #334155;border-radius:.375rem;color:#e2e8f0;font-size:.875rem;" onchange="fillRecord('f1Select','fighter1_record')">
+            <option value="">Select Fighter 1</option>
+            {% for f in fighters %}
+            <option value="{{ f.name }}" data-record="{{ f.record or '0-0-0' }}">{{ f.name }}</option>
+            {% endfor %}
+          </select>
+          <input type="hidden" name="fighter1_record" id="fighter1_record" value="0-0-0">
+        </div>
+        <div class="fg">
+          <label>Fighter 2</label>
+          <select name="fighter2" id="f2Select" required style="width:100%;padding:.5rem .75rem;background:#0f172a;border:1px solid #334155;border-radius:.375rem;color:#e2e8f0;font-size:.875rem;" onchange="fillRecord('f2Select','fighter2_record')">
+            <option value="">Select Fighter 2</option>
+            {% for f in fighters %}
+            <option value="{{ f.name }}" data-record="{{ f.record or '0-0-0' }}">{{ f.name }}</option>
+            {% endfor %}
+          </select>
+          <input type="hidden" name="fighter2_record" id="fighter2_record" value="0-0-0">
+        </div>
+        <div class="fg full">
+          <label>Date &amp; Time</label>
+          <input type="text" name="date" placeholder="March 15, 2026 • 8:00 PM EST" required>
+        </div>
+        <div class="fg full">
+          <label>Venue</label>
+          <input type="text" name="venue" placeholder="Madison Square Garden, New York, NY" required>
+        </div>
+        <div class="fg full">
+          <label>Weight Class</label>
+          <select name="weight_class" style="width:100%;padding:.5rem .75rem;background:#0f172a;border:1px solid #334155;border-radius:.375rem;color:#e2e8f0;font-size:.875rem;">
+            <option value="Heavyweight">Heavyweight</option>
+            <option value="Cruiserweight">Cruiserweight</option>
+            <option value="Light Heavyweight">Light Heavyweight</option>
+            <option value="Super Middleweight">Super Middleweight</option>
+            <option value="Middleweight">Middleweight</option>
+            <option value="Super Welterweight">Super Welterweight</option>
+            <option value="Welterweight">Welterweight</option>
+            <option value="Super Lightweight">Super Lightweight</option>
+            <option value="Lightweight">Lightweight</option>
+            <option value="Super Featherweight">Super Featherweight</option>
+            <option value="Featherweight">Featherweight</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Ringside Price (₱)</label>
+          <input type="number" name="price_ringside" value="150" min="1" required>
+        </div>
+        <div class="fg">
+          <label>VIP Price (₱)</label>
+          <input type="number" name="price_vip" value="100" min="1" required>
+        </div>
+        <div class="fg">
+          <label>General Price (₱)</label>
+          <input type="number" name="price_general" value="75" min="1" required>
+        </div>
+        <div class="fg full" style="display:flex;gap:1.5rem;align-items:center;padding-top:0.25rem;">
+          <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-weight:500;">
+            <input type="checkbox" name="featured" value="1" style="accent-color:#dc2626;width:1rem;height:1rem;">
+            Featured Event
+          </label>
+          <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-weight:500;">
+            <input type="checkbox" name="upcoming" value="1" style="accent-color:#f59e0b;width:1rem;height:1rem;">
+            Upcoming Event
+          </label>
+        </div>
+      </div>
+      <button type="submit" class="btn-submit-event">Add Event</button>
+    </form>
+  </div>
+</dialog>
+
+<!-- Edit Event Modal -->
+<dialog id="editEventModal">
+  <div class="dlg-head">
+    <h3>Edit Event</h3>
+    <button class="dlg-close" onclick="document.getElementById('editEventModal').close()">×</button>
+  </div>
+  <div class="dlg-body">
+    <form method="POST" action="{{ url_for('admin_edit_event') }}" enctype="multipart/form-data">
+      <input type="hidden" name="event_id" id="edit_event_id">
+      <div class="form-grid">
+        <div class="fg full">
+          <label>Event Name</label>
+          <input type="text" name="name" id="edit_name" required>
+        </div>
+        <div class="fg">
+          <label>Fighter 1</label>
+          <select name="fighter1" id="edit_f1" required style="width:100%;padding:.5rem .75rem;background:#0f172a;border:1px solid #334155;border-radius:.375rem;color:#e2e8f0;font-size:.875rem;" onchange="editFillRecord('edit_f1','edit_f2')">
+            <option value="">Select Fighter 1</option>
+            {% for f in fighters %}
+            <option value="{{ f.name }}" data-record="{{ f.record or '0-0-0' }}">{{ f.name }}</option>
+            {% endfor %}
+          </select>
+          <input type="hidden" name="fighter1_record" id="edit_f1_record" value="0-0-0">
+        </div>
+        <div class="fg">
+          <label>Fighter 2</label>
+          <select name="fighter2" id="edit_f2" required style="width:100%;padding:.5rem .75rem;background:#0f172a;border:1px solid #334155;border-radius:.375rem;color:#e2e8f0;font-size:.875rem;" onchange="editFillRecord('edit_f2','edit_f1')">
+            <option value="">Select Fighter 2</option>
+            {% for f in fighters %}
+            <option value="{{ f.name }}" data-record="{{ f.record or '0-0-0' }}">{{ f.name }}</option>
+            {% endfor %}
+          </select>
+          <input type="hidden" name="fighter2_record" id="edit_f2_record" value="0-0-0">
+        </div>
+        <div class="fg full">
+          <label>Date &amp; Time</label>
+          <input type="text" name="date" id="edit_date" required>
+        </div>
+        <div class="fg full">
+          <label>Venue</label>
+          <input type="text" name="venue" id="edit_venue" required>
+        </div>
+        <div class="fg">
+          <label>Weight Class</label>
+          <select name="weight_class" id="edit_weight_class" style="width:100%;padding:.5rem .75rem;background:#0f172a;border:1px solid #334155;border-radius:.375rem;color:#e2e8f0;font-size:.875rem;">
+            <option value="Heavyweight">Heavyweight</option>
+            <option value="Cruiserweight">Cruiserweight</option>
+            <option value="Light Heavyweight">Light Heavyweight</option>
+            <option value="Super Middleweight">Super Middleweight</option>
+            <option value="Middleweight">Middleweight</option>
+            <option value="Super Welterweight">Super Welterweight</option>
+            <option value="Welterweight">Welterweight</option>
+            <option value="Super Lightweight">Super Lightweight</option>
+            <option value="Lightweight">Lightweight</option>
+            <option value="Super Featherweight">Super Featherweight</option>
+            <option value="Featherweight">Featherweight</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Ringside Price (₱)</label>
+          <input type="number" name="price_ringside" id="edit_ringside" min="1" required>
+        </div>
+        <div class="fg">
+          <label>VIP Price (₱)</label>
+          <input type="number" name="price_vip" id="edit_vip" min="1" required>
+        </div>
+        <div class="fg">
+          <label>General Price (₱)</label>
+          <input type="number" name="price_general" id="edit_general" min="1" required>
+        </div>
+        <div class="fg full" style="display:flex;gap:1.5rem;align-items:center;padding-top:0.25rem;">
+          <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-weight:500;">
+            <input type="checkbox" name="featured" id="edit_featured" value="1" style="accent-color:#dc2626;width:1rem;height:1rem;">
+            Featured Event
+          </label>
+          <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-weight:500;">
+            <input type="checkbox" name="upcoming" id="edit_upcoming" value="1" style="accent-color:#f59e0b;width:1rem;height:1rem;">
+            Upcoming Event
+          </label>
+        </div>
+      </div>
+      <button type="submit" class="btn-submit-event">Save Changes</button>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  function filterOrders() {
+    const q = document.getElementById('orderSearch').value.toLowerCase();
+    document.querySelectorAll('.order-row').forEach(row => {
+      row.style.display = row.dataset.customer.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+
+  function openEditFighter(id, name, nickname, division, record, rank_label, power, speed, bio) {
+    document.getElementById('edit_fighter_id').value = id;
+    document.getElementById('ef_name').value = name;
+    document.getElementById('ef_nickname').value = nickname;
+    document.getElementById('ef_division').value = division;
+    document.getElementById('ef_record').value = record;
+    document.getElementById('ef_rank_label').value = rank_label;
+    document.getElementById('ef_power').value = power;
+    document.getElementById('ef_speed').value = speed;
+    document.getElementById('ef_bio').value = bio;
+    document.getElementById('editFighterModal').showModal();
+  }
+
+  function openEditEvent(id, name, f1, f2, date, venue, ringside, vip, general, featured, upcoming, weight_class) {
+    document.getElementById('edit_event_id').value = id;
+    document.getElementById('edit_name').value = name;
+    document.getElementById('edit_date').value = date;
+    document.getElementById('edit_venue').value = venue;
+    document.getElementById('edit_ringside').value = ringside;
+    document.getElementById('edit_vip').value = vip;
+    document.getElementById('edit_general').value = general;
+    document.getElementById('edit_featured').checked = featured == '1';
+    document.getElementById('edit_upcoming').checked = upcoming == '1';
+    var wcSel = document.getElementById('edit_weight_class');
+    if (wcSel) wcSel.value = weight_class || 'Heavyweight';
+
+    const f1Sel = document.getElementById('edit_f1');
+    const f2Sel = document.getElementById('edit_f2');
+    f1Sel.value = f1;
+    f2Sel.value = f2;
+
+    // Disable each in the other's list
+    Array.from(f2Sel.options).forEach(o => { o.disabled = o.value && o.value === f1; });
+    Array.from(f1Sel.options).forEach(o => { o.disabled = o.value && o.value === f2; });
+
+    // Set records from selected options
+    const f1Opt = f1Sel.options[f1Sel.selectedIndex];
+    const f2Opt = f2Sel.options[f2Sel.selectedIndex];
+    document.getElementById('edit_f1_record').value = f1Opt ? (f1Opt.dataset.record || '0-0-0') : '0-0-0';
+    document.getElementById('edit_f2_record').value = f2Opt ? (f2Opt.dataset.record || '0-0-0') : '0-0-0';
+
+    document.getElementById('editEventModal').showModal();
+  }
+
+  function editFillRecord(changedId, otherId) {
+    const changed = document.getElementById(changedId);
+    const other = document.getElementById(otherId);
+    const selectedVal = changed.value;
+
+    // Update record hidden input
+    const recordId = changedId === 'edit_f1' ? 'edit_f1_record' : 'edit_f2_record';
+    const opt = changed.options[changed.selectedIndex];
+    document.getElementById(recordId).value = opt ? (opt.dataset.record || '0-0-0') : '0-0-0';
+
+    // Disable in other dropdown
+    Array.from(other.options).forEach(o => { o.disabled = o.value && o.value === selectedVal; });
+    if (other.value === selectedVal) {
+      other.value = '';
+      const otherRecordId = otherId === 'edit_f1' ? 'edit_f1_record' : 'edit_f2_record';
+      document.getElementById(otherRecordId).value = '0-0-0';
+    }
+  }
+
+  function fillRecord(selectId, recordId) {
+    const sel = document.getElementById(selectId);
+    const opt = sel.options[sel.selectedIndex];
+    document.getElementById(recordId).value = opt.dataset.record || '0-0-0';
+
+    // Remove selected fighter from the other dropdown
+    const otherId = selectId === 'f1Select' ? 'f2Select' : 'f1Select';
+    const other = document.getElementById(otherId);
+    const selectedVal = sel.value;
+    Array.from(other.options).forEach(o => {
+      o.disabled = o.value && o.value === selectedVal;
+    });
+    // If the other already has the same value selected, reset it
+    if (other.value === selectedVal) {
+      other.value = '';
+      const otherRecordId = otherId === 'f1Select' ? 'fighter1_record' : 'fighter2_record';
+      document.getElementById(otherRecordId).value = '0-0-0';
+    }
+  }
+
+  function showTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function toggleEdit(id) {
+    const el = document.getElementById('edit-' + id);
+    el.classList.toggle('show');
+  }
+
+  // Auto-open tab from URL hash
+  const hash = window.location.hash.replace('#', '');
+  if (hash) {
+    const btn = [...document.querySelectorAll('.tab-btn')].find(b => b.getAttribute('onclick') && b.getAttribute('onclick').includes("'" + hash + "'"));
+    if (btn) showTab(hash, btn);
+  }
+</script>
+
+</body>
+</html>

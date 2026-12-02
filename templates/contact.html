@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - Apex Predator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+    }
+
+    .card {
+      background: white;
+      border-radius: 0.5rem;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-primary {
+      background-color: #dc2626;
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.375rem;
+      border: none;
+      display: inline-block;
+      text-align: center;
+      transition: background-color 0.2s;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      background-color: #b91c1c;
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: #374151;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.375rem;
+      border: 1px solid #d1d5db;
+      display: inline-block;
+      transition: all 0.2s;
+    }
+
+    .btn-outline:hover {
+      background-color: #f9fafb;
+    }
+
+    .nav-link {
+      color: white;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+
+    .nav-link:hover {
+      color: #f87171;
+    }
+
+    .nav-link.active {
+      color: #f87171;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(to right, #111827, #1f2937);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+    }
+    .header-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.75rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+    }
+    .logo-icon {
+      background-color: #dc2626;
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-icon svg { width: 1.5rem; height: 1.5rem; color: white; }
+    .logo-text h1 { font-size: 1.25rem; font-weight: 700; color: white; line-height: 1.2; }
+    .logo-text p { font-size: 0.75rem; color: #9ca3af; }
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-shrink: 0;
+    }
+    .auth-buttons {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+    .welcome-text { color: white; font-size: 0.95rem; }
+  </style>
+</head>
+<body class="bg-gray-50">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div style="position:fixed;top:80px;right:20px;z-index:100;max-width:400px;">
+        {% for category, message in messages %}
+          <div style="color:white;padding:1rem;border-radius:0.5rem;margin-bottom:0.5rem;background-color:{% if category == 'success' %}#10b981{% else %}#dc2626{% endif %};">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  <header>
+    <div class="header-container">
+      <a href="{{ url_for('index') }}" class="logo-section">
+        <div class="logo-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>Apex Predator</h1>
+          <p>Premium Boxing Tickets</p>
+        </div>
+      </a>
+
+      <nav class="header-nav">
+        <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+        <a href="{{ url_for('fighters') }}" class="nav-link">Fighters</a>
+        <a href="{{ url_for('tickets') }}" class="nav-link">Tickets</a>
+        <a href="{{ url_for('contact') }}" class="nav-link active">Contact Us</a>
+      </nav>
+
+      <div class="auth-buttons">
+        {% if user %}
+          <span class="welcome-text">{{ user.first_name }}</span>
+          <a href="{{ url_for('profile') }}" class="btn-primary" style="background:#374151;text-decoration:none;">My Profile</a>
+          <a href="{{ url_for('logout') }}" class="btn-primary" style="text-decoration:none;">Logout</a>
+        {% else %}
+          <button onclick="loginModal.showModal()" class="text-white hover:text-red-400 px-4 py-2" style="background:none;border:none;cursor:pointer;font-size:1rem;color:white;">Login</button>
+          <button onclick="signupModal.showModal()" class="btn-primary">Sign Up</button>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <section style="background:linear-gradient(to bottom right,#111827,#991b1b,#111827);color:white;padding:3rem 0;">
+    <div class="container mx-auto px-4">
+      <h1 class="text-4xl md:text-5xl font-bold mb-4">Contact Us</h1>
+      <p class="text-xl text-gray-300">We're here to help you with any questions or concerns</p>
+    </div>
+  </section>
+
+  <div class="container mx-auto px-4 py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div class="lg:col-span-2">
+        <div class="card p-6">
+          <h2 class="text-2xl font-bold mb-2">Send Us a Message</h2>
+          <p class="text-gray-600 mb-6">Fill out the form below and we'll get back to you as soon as possible</p>
+
+          <form action="{{ url_for('contact_submit') }}" method="POST">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="block text-sm font-semibold mb-2">Full Name *</label>
+                <input type="text" name="name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                  placeholder="John Doe"
+                  value="{% if user %}{{ user.first_name }} {{ user.last_name }}{% endif %}"
+                  {% if user %}readonly style="background:#f3f4f6;"{% endif %}>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold mb-2">Email Address *</label>
+                <input type="email" name="email" required class="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                  placeholder="john@example.com"
+                  value="{% if user %}{{ user.email }}{% endif %}"
+                  {% if user %}readonly style="background:#f3f4f6;"{% endif %}>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="block text-sm font-semibold mb-2">Phone Number</label>
+                <input type="tel" name="phone" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="+1 (555) 123-4567">
+              </div>
+              <div>
+                <label class="block text-sm font-semibold mb-2">Subject *</label>
+                <select name="subject" required class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                  <option value="">Select a subject</option>
+                  <option value="booking">Booking Inquiry</option>
+                  <option value="refund">Refund Request</option>
+                  <option value="technical">Technical Support</option>
+                  <option value="event">Event Information</option>
+                  <option value="partnership">Partnership</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Booking Ref field (shown only for Refund Request) -->
+            <div id="refund_ref_group" class="mb-4" style="display:none;">
+              <label class="block text-sm font-semibold mb-2">Booking Reference *</label>
+              <input type="text" name="refund_ref" id="refund_ref_input"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                placeholder="e.g. APX-1CKN$JQ@"
+                style="font-family:monospace;">
+              <p class="text-xs text-gray-500 mt-1">You can find your Booking Reference in your Profile page under Transaction History.</p>
+            </div>
+
+            <script>
+              document.querySelector('select[name="subject"]').addEventListener('change', function() {
+                var refGroup = document.getElementById('refund_ref_group');
+                var refInput = document.getElementById('refund_ref_input');
+                if (this.value === 'refund') {
+                  refGroup.style.display = 'block';
+                  refInput.required = true;
+                } else {
+                  refGroup.style.display = 'none';
+                  refInput.required = false;
+                  refInput.value = '';
+                }
+              });
+            </script>
+
+            <div class="mb-6">
+              <label class="block text-sm font-semibold mb-2">Message *</label>
+              <textarea name="message" required rows="6" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="Tell us how we can help you..."></textarea>
+            </div>
+
+            {% if user %}
+              <button type="submit" class="btn-primary w-full h-12">Send Message</button>
+            {% else %}
+              <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:.5rem;padding:1rem;text-align:center;margin-bottom:.75rem;">
+                <p style="color:#dc2626;font-size:.9rem;font-weight:600;margin-bottom:.5rem;">You must be logged in to send a message.</p>
+                <button type="button" onclick="loginModal.showModal()" class="btn-primary" style="margin-right:.5rem;">Login</button>
+                <button type="button" onclick="signupModal.showModal()" class="btn-outline">Sign Up</button>
+              </div>
+              <button type="submit" class="btn-primary w-full h-12" disabled style="opacity:.4;cursor:not-allowed;">Send Message</button>
+            {% endif %}
+          </form>
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        <div class="card p-6">
+          <h3 class="font-bold text-lg mb-4">Contact Information</h3>
+          <div class="space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="bg-red-100 p-2 rounded-lg">
+                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">Email</div>
+                <div class="text-sm text-gray-600">Apex@gmail.com</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="bg-red-100 p-2 rounded-lg">
+                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">Office</div>
+                <div class="text-sm text-gray-600">Poblacion Ward 2 Minglanilla Cebu</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-gray-800 text-gray-300 py-8">
+    <div class="container mx-auto px-4 text-center">
+      <p>&copy; 2026 Apex Predator. All rights reserved.</p>
+    </div>
+  </footer>
+
+  {% if not user %}
+  <style>
+    dialog { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); margin:0; padding:0; border:none; border-radius:1rem; overflow:hidden; max-width:450px; width:90%; }
+    dialog::backdrop { background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); }
+    .modal-content { background:white; width:100%; position:relative; }
+    .modal-close { position:absolute; top:1rem; right:1.25rem; color:#9ca3af; background:none; border:none; font-size:1.5rem; cursor:pointer; z-index:60; }
+    .modal-body { padding:2rem; }
+    .modal-header h2 { font-size:1.5rem; font-weight:700; color:#111827; margin-bottom:0.25rem; }
+    .modal-header p { color:#6b7280; font-size:0.875rem; margin-bottom:1.5rem; }
+    .mform-group { margin-bottom:1rem; }
+    .mform-group label { display:block; font-size:0.875rem; font-weight:500; color:#374151; margin-bottom:0.25rem; }
+    .mform-group input { width:100%; padding:0.75rem 1rem; background:#f9fafb; border:1px solid #e5e7eb; border-radius:0.75rem; font-size:0.95rem; outline:none; }
+    .mform-group input:focus { border-color:#dc2626; }
+    .mform-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    .mfooter { text-align:center; margin-top:1.5rem; font-size:0.875rem; color:#4b5563; }
+    .mfooter button { color:#dc2626; font-weight:700; background:none; border:none; cursor:pointer; }
+  </style>
+
+  <dialog id="loginModal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="loginModal.close()">&times;</button>
+      <div class="modal-body">
+        <div class="modal-header"><h2>Welcome Back</h2><p>Login to your Apex Predator account</p></div>
+        <form action="{{ url_for('login') }}" method="POST">
+          <div class="mform-group"><label>Email</label><input type="email" name="email" placeholder="Enter your email" required></div>
+          <div class="mform-group"><label>Password</label><input type="password" name="password" placeholder="Enter your password" required></div>
+          <button type="submit" class="btn-primary" style="width:100%;padding:.75rem;margin-top:1rem;">Login</button>
+        </form>
+        <div class="mfooter">Don't have an account? <button onclick="loginModal.close();signupModal.showModal()">Sign up</button></div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="signupModal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="signupModal.close()">&times;</button>
+      <div class="modal-body">
+        <div class="modal-header"><h2>Create Account</h2><p>Join Apex Predator for exclusive ringside access</p></div>
+        <form action="{{ url_for('signup') }}" method="POST">
+          <div class="mform-row">
+            <div class="mform-group"><label>First Name</label><input type="text" name="first_name" placeholder="First Name" required></div>
+            <div class="mform-group"><label>Last Name</label><input type="text" name="last_name" placeholder="Last Name" required></div>
+          </div>
+          <div class="mform-group"><label>Email</label><input type="email" name="email" placeholder="email@example.com" required></div>
+          <div class="mform-group"><label>Password</label><input type="password" name="password" placeholder="Create a password" required></div>
+          <button type="submit" class="btn-primary" style="width:100%;padding:.75rem;margin-top:1rem;">Create Account</button>
+        </form>
+        <div class="mfooter">Already have an account? <button onclick="signupModal.close();loginModal.showModal()">Login</button></div>
+      </div>
+    </div>
+  </dialog>
+  {% endif %}
+
+</body>
+</html>

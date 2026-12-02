@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Predator | My Profile</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+      background-color: #0f0f0f;
+      color: #f3f4f6;
+      line-height: 1.6;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(to right, #111827, #1f2937);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+    }
+    .header-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo-section { display: flex; align-items: center; gap: 0.75rem; }
+    .logo-icon {
+      background-color: #dc2626;
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+    }
+    .logo-icon svg { width: 1.5rem; height: 1.5rem; color: white; display: block; }
+    .logo-text h1 { font-size: 1.25rem; font-weight: 700; color: white; }
+    .logo-text p { font-size: 0.75rem; color: #9ca3af; }
+    nav { display: flex; align-items: center; gap: 2rem; }
+    nav a { color: white; text-decoration: none; font-size: 0.95rem; transition: color 0.2s; }
+    nav a:hover, nav a.active { color: #f87171; }
+    .btn-logout {
+      background-color: #dc2626;
+      color: white;
+      padding: 0.6rem 1.25rem;
+      border-radius: 0.375rem;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.95rem;
+      text-decoration: none;
+    }
+    .btn-logout:hover { background-color: #b91c1c; }
+
+    /* Boxing background hero */
+    .profile-hero {
+      background: linear-gradient(135deg, #111827 0%, #7f1d1d 50%, #111827 100%);
+      position: relative;
+      overflow: hidden;
+      padding: 3rem 0 0;
+    }
+    .profile-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(220,38,38,0.05) 60px, rgba(220,38,38,0.05) 61px),
+        repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(220,38,38,0.05) 60px, rgba(220,38,38,0.05) 61px);
+    }
+    .profile-hero::after {
+      content: '🥊';
+      position: absolute;
+      font-size: 20rem;
+      opacity: 0.04;
+      right: -2rem;
+      top: -2rem;
+      line-height: 1;
+    }
+
+    .profile-card-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2rem 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .profile-card {
+      background: rgba(31, 41, 55, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(220,38,38,0.3);
+      border-radius: 1rem 1rem 0 0;
+      padding: 2.5rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #dc2626;
+      box-shadow: 0 0 0 4px rgba(220,38,38,0.2);
+    }
+    .avatar-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: #dc2626;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      border: 2px solid #1f2937;
+    }
+    .pic-controls {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .pic-btn {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 0.375rem;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .pic-btn-upload {
+      background: #dc2626;
+      color: white;
+    }
+    .pic-btn-upload:hover { background: #b91c1c; }
+    .pic-btn-remove {
+      background: #374151;
+      color: #f87171;
+    }
+    .pic-btn-remove:hover { background: #4b5563; }
+    .pic-file-input { display: none; }
+
+    .profile-info h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 0.25rem;
+    }
+    .profile-info .email {
+      color: #9ca3af;
+      font-size: 0.9rem;
+      margin-bottom: 0.75rem;
+    }
+    .profile-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .tag {
+      background: rgba(220,38,38,0.15);
+      border: 1px solid rgba(220,38,38,0.4);
+      color: #f87171;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Main content */
+    .profile-body {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2rem 4rem;
+    }
+
+    .stats-bar {
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-top: none;
+      border-radius: 0 0 1rem 1rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin-bottom: 2rem;
+    }
+    .stat-box {
+      padding: 1.25rem;
+      text-align: center;
+      border-right: 1px solid #374151;
+    }
+    .stat-box:last-child { border-right: none; }
+    .stat-box .num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #dc2626;
+    }
+    .stat-box .lbl {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Transaction table */
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .section-title span {
+      background: #dc2626;
+      width: 4px;
+      height: 1.25rem;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .table-wrapper {
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 0.75rem;
+      overflow: hidden;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    thead {
+      background: linear-gradient(to right, #111827, #1a1a2e);
+      border-bottom: 2px solid #dc2626;
+    }
+    thead th {
+      padding: 1rem 1.25rem;
+      text-align: left;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      font-weight: 600;
+    }
+    tbody tr {
+      border-bottom: 1px solid #374151;
+      transition: background 0.2s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(220,38,38,0.05); }
+    tbody td {
+      padding: 1rem 1.25rem;
+      font-size: 0.9rem;
+      color: #d1d5db;
+    }
+    .item-name { font-weight: 600; color: white; }
+    .price-cell { color: #f87171; font-weight: 700; }
+    .status-badge {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .status-confirmed { background: rgba(16,185,129,0.15); color: #10b981; }
+    .status-pending   { background: rgba(245,158,11,0.15); color: #f59e0b; }
+    .status-cancelled { background: rgba(239,68,68,0.15);  color: #ef4444; }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #6b7280;
+    }
+    .empty-state svg { width: 3rem; height: 3rem; margin: 0 auto 1rem; opacity: 0.4; display: block; }
+
+    /* Footer */
+    footer {
+      background-color: #1f2937;
+      color: #9ca3af;
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.875rem;
+      border-top: 1px solid #374151;
+    }
+
+    @media (max-width: 640px) {
+      .profile-card { flex-direction: column; text-align: center; }
+      .profile-tags { justify-content: center; }
+      nav { display: none; }
+      .stats-bar { grid-template-columns: 1fr; }
+      .stat-box { border-right: none; border-bottom: 1px solid #374151; }
+      .stat-box:last-child { border-bottom: none; }
+    }
+  </style>
+</head>
+<body>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div style="position:fixed;top:80px;right:20px;z-index:200;max-width:380px;">
+        {% for category, message in messages %}
+          <div style="color:white;padding:1rem;border-radius:0.5rem;margin-bottom:0.5rem;
+               background:{% if category=='success' %}#10b981{% else %}#dc2626{% endif %};
+               box-shadow:0 4px 12px rgba(0,0,0,0.3);">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="logo-section">
+        <div class="logo-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>Apex Predator</h1>
+          <p>Premium Boxing Tickets</p>
+        </div>
+      </div>
+      <nav>
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('fighters') }}">Fighters</a>
+        <a href="{{ url_for('tickets') }}">Tickets</a>
+        <a href="{{ url_for('contact') }}">Contact Us</a>
+        <a href="{{ url_for('profile') }}" class="active">Profile</a>
+      </nav>
+      <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+    </div>
+  </header>
+
+  <!-- Profile Hero -->
+  <div class="profile-hero">
+    <div class="profile-card-wrapper">
+      <div class="profile-card">
+        <div class="avatar-wrapper">
+          <img
+            class="avatar"
+            id="avatarImg"
+            src="{% if user.profile_pic %}{{ url_for('static', filename='uploads/' + user.profile_pic) }}{% else %}https://ui-avatars.com/api/?name={{ user.first_name }}+{{ user.last_name }}&background=dc2626&color=fff&size=200{% endif %}"
+            alt="Profile Picture"
+          >
+          <div class="avatar-badge">🥊</div>
+          <div class="pic-controls">
+            <!-- Upload -->
+            <form action="{{ url_for('upload_pic') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+              <input type="file" name="profile_pic" class="pic-file-input" id="picFileInput"
+                     accept="image/*" onchange="document.getElementById('uploadForm').submit()">
+              <button type="button" class="pic-btn pic-btn-upload"
+                      onclick="document.getElementById('picFileInput').click()">
+                📷 Change
+              </button>
+            </form>
+            <!-- Remove -->
+            {% if user.profile_pic %}
+            <form action="{{ url_for('remove_pic') }}" method="POST">
+              <button type="submit" class="pic-btn pic-btn-remove">✕ Remove</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        <div class="profile-info">
+          <h2>{{ user.first_name }} {{ user.last_name }}</h2>
+          <p class="email">{{ user.email }}</p>
+          <div class="profile-tags">
+            <span class="tag">Boxing Fan</span>
+            <span class="tag">Member</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="profile-body">
+
+    <!-- Stats bar -->
+    <div class="stats-bar">
+      <div class="stat-box">
+        <div class="num">{{ transactions | length }}</div>
+        <div class="lbl">Tickets Bought</div>
+      </div>
+      <div class="stat-box">
+        <div class="num">₱{{ "%.2f" | format(transactions | rejectattr('status', 'equalto', 'Cancelled') | sum(attribute='price') if transactions else 0) }}</div>
+        <div class="lbl">Total Spent</div>
+      </div>
+      <div class="stat-box">
+        <div class="num">{{ transactions | selectattr('status', 'equalto', 'Confirmed') | list | length }}</div>
+        <div class="lbl">Confirmed</div>
+      </div>
+    </div>
+
+    <!-- Transaction History -->
+    <div class="section-title">
+      <span></span> Transaction History
+    </div>
+
+    <div class="table-wrapper">
+      {% if transactions %}
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Event</th>
+            <th>Booking Ref</th>
+            <th>Date</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in transactions %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td class="item-name">{{ t.item }}</td>
+            <td>
+              {% if t.reference %}
+                <span style="font-family:monospace;font-size:.78rem;background:rgba(220,38,38,0.1);color:#f87171;padding:.2rem .5rem;border-radius:.375rem;letter-spacing:.03em;">{{ t.reference }}</span>
+              {% else %}
+                <span style="color:#475569;font-size:.75rem;">—</span>
+              {% endif %}
+            </td>
+            <td>{{ t.date }}</td>
+            <td class="price-cell">₱{{ "%.2f" | format(t.price) }}</td>
+            <td>
+              <span class="status-badge status-{{ t.status | lower }}">{{ t.status }}</span>
+            </td>
+            <td>
+              <div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;">
+                <button onclick="viewTicket({{ loop.index }},'{{ t.item|replace("'","\\'") }}','{{ (t.seat_label or '')|replace("'","\\'") }}','{{ (t.ticket_type or '')|replace("'","\\'") }}','{{ (t.event_date or '')|replace("'","\\'") }}','{{ (t.venue or '')|replace("'","\\'") }}','{{ t.price }}','{{ t.status }}','{{ t.date }}','{{ (t.reference or '')|replace("'","\\'") }}')"
+                  style="background:#374151;color:white;border:none;padding:.3rem .75rem;border-radius:.375rem;font-size:.75rem;font-weight:600;cursor:pointer;">
+                  View
+                </button>
+                {% if t.status != 'Cancelled' %}
+                <form method="POST" action="{{ url_for('cancel_ticket', transaction_id=t.id) }}"
+                  onsubmit="return confirm('Cancel this booking? This cannot be undone.')">
+                  <button type="submit"
+                    style="background:#7f1d1d;color:#fca5a5;border:none;padding:.3rem .75rem;border-radius:.375rem;font-size:.75rem;font-weight:600;cursor:pointer;">
+                    Cancel
+                  </button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+        No transactions yet. Book your first ticket!
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <footer>
+    &copy; 2026 Apex Predator. All rights reserved.
+  </footer>
+
+<!-- Ticket Details Modal -->
+<dialog id="ticketModal" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;padding:0;border:none;border-radius:1rem;overflow:hidden;max-width:420px;width:92%;background:white;">
+  <div style="background:linear-gradient(135deg,#111827,#7f1d1d);padding:1.25rem 1.5rem;display:flex;justify-content:space-between;align-items:center;">
+    <h3 style="color:white;font-size:1rem;font-weight:700;">🎟 Ticket Details</h3>
+    <button onclick="document.getElementById('ticketModal').close()" style="background:none;border:none;color:#9ca3af;font-size:1.4rem;cursor:pointer;">×</button>
+  </div>
+  <div style="padding:1.5rem;">
+    <div style="background:#fafafa;border:1px solid #e5e7eb;border-radius:.75rem;padding:1.25rem;margin-bottom:1rem;">
+      <div style="text-align:center;margin-bottom:1rem;padding-bottom:1rem;border-bottom:2px dashed #e5e7eb;">
+        <h3 style="color:#dc2626;font-size:1rem;font-weight:800;letter-spacing:.08em;">APEX PREDATOR</h3>
+        <p style="font-size:.7rem;color:#9ca3af;">Official Booking Receipt</p>
+      </div>
+      <div id="td_event"   class="td-row"></div>
+      <div id="td_ref"     class="td-row"></div>
+      <div id="td_seat"    class="td-row"></div>
+      <div id="td_zone"    class="td-row"></div>
+      <div id="td_evdate"  class="td-row"></div>
+      <div id="td_venue"   class="td-row"></div>
+      <div id="td_booked"  class="td-row"></div>
+      <div id="td_status"  class="td-row"></div>
+      <div id="td_price"   class="td-row" style="border-top:2px solid #111827;margin-top:.5rem;padding-top:.75rem;font-weight:700;color:#dc2626;font-size:1rem;"></div>
+    </div>
+    <button onclick="window.print()" style="width:100%;padding:.7rem;background:#374151;color:white;border:none;border-radius:.5rem;font-weight:600;cursor:pointer;">🖨 Print Receipt</button>
+  </div>
+</dialog>
+
+<style>
+.td-row { display:flex; justify-content:space-between; padding:.3rem 0; font-size:.85rem; color:#374151; }
+.td-row span:first-child { color:#6b7280; }
+.td-row span:last-child { font-weight:500; text-align:right; max-width:60%; }
+</style>
+
+<script>
+function viewTicket(num, item, seat, zone, evdate, venue, price, status, booked, ref) {
+  var sides = { T:'Top', B:'Bottom', L:'Left', R:'Right' };
+  var zones = { ringside:'Ringside Premium', vip:'VIP Ringside', general:'General Admission' };
+  var parts = seat.split('-');
+  var friendlySeat = (sides[parts[0]] || parts[0]) + ' - Seat ' + parts[parts.length-1];
+  var friendlyZone = zones[zone.toLowerCase()] || zone;
+
+  function row(id, label, val) {
+    document.getElementById(id).innerHTML = '<span>' + label + '</span><span>' + val + '</span>';
+  }
+  row('td_event',  'Event',      item);
+  row('td_ref',    'Booking Ref', ref ? '<span style="font-family:monospace;background:#fee2e2;color:#dc2626;padding:.15rem .5rem;border-radius:9999px;font-size:.75rem;font-weight:700;">' + ref + '</span>' : '—');
+  row('td_seat',   'Seat',       '<span style="background:#dc2626;color:white;padding:.15rem .5rem;border-radius:9999px;font-size:.75rem;font-weight:700;">' + friendlySeat + '</span>');
+  row('td_zone',   'Zone',       friendlyZone);
+  row('td_evdate', 'Event Date', evdate);
+  row('td_venue',  'Venue',      venue);
+  row('td_booked', 'Booked On',  booked);
+  row('td_status', 'Status',     '<span style="background:' + (status==='Confirmed'?'#d1fae5':status==='Cancelled'?'#fee2e2':'#fef3c7') + ';color:' + (status==='Confirmed'?'#065f46':status==='Cancelled'?'#dc2626':'#92400e') + ';padding:.2rem .6rem;border-radius:9999px;font-size:.75rem;font-weight:700;">' + status + '</span>');
+  row('td_price',  'Total Paid', '₱' + parseFloat(price).toFixed(2));
+  document.getElementById('ticketModal').showModal();
+}
+</script>
+
+</body>
+</html>

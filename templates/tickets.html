@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Events - Apex Predator</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f9fafb;}
+    @keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+    .flash-messages{position:fixed;top:80px;right:20px;z-index:100;max-width:400px;}
+    .flash-message{color:white;padding:1rem;border-radius:.5rem;margin-bottom:.5rem;box-shadow:0 4px 6px rgba(0,0,0,.1);animation:slideIn .3s ease;}
+    .flash-success{background:#10b981;}.flash-danger{background:#dc2626;}
+    .welcome-text{color:white;font-size:.875rem;margin-right:.5rem;}
+    .header{background:linear-gradient(to right,#111827,#1f2937);position:sticky;top:0;z-index:50;box-shadow:0 10px 15px -3px rgba(0,0,0,.1);}
+    .container{max-width:1280px;margin:0 auto;padding:0 2rem;}
+    .header-content{display:flex;align-items:center;justify-content:space-between;padding:0.75rem 0;gap:1rem;}
+    .logo-section{display:flex;align-items:center;gap:.75rem;text-decoration:none;}
+    .logo-icon{background:#dc2626;padding:.5rem;border-radius:.5rem;display:flex;align-items:center;justify-content:center;}
+    .logo-icon svg{width:1.5rem;height:1.5rem;color:white;}
+    .logo-text h1{color:white;font-size:1.25rem;font-weight:700;line-height:1.2;}
+    .logo-text p{color:#9ca3af;font-size:.75rem;}
+    .nav{display:flex;align-items:center;gap:1.5rem;flex-shrink:0;}
+    .nav-link{color:white;text-decoration:none;font-size:0.95rem;transition:color .2s;}
+    .nav-link:hover,.nav-link.active{color:#f87171;}
+    .header-actions{display:flex;align-items:center;gap:.5rem;flex-shrink:0;}
+    .welcome-text{color:white;font-size:0.95rem;}
+    .btn{padding:.5rem 1rem;border-radius:.375rem;border:none;cursor:pointer;font-size:.875rem;transition:all .2s;}
+    .btn-login{background:transparent;color:white;}.btn-login:hover{color:#f87171;}
+    .btn-primary{background:#dc2626;color:white;}.btn-primary:hover{background:#b91c1c;}
+    .mobile-menu-btn{color:white;background:none;border:none;cursor:pointer;}
+    @media(min-width:768px){.mobile-menu-btn{display:none;}}
+    .hero{background:linear-gradient(to bottom right,#111827,#991b1b,#111827);color:white;padding:3rem 0;}
+    .hero h1{font-size:2.25rem;font-weight:700;margin-bottom:1rem;}
+    .hero p{font-size:1.25rem;color:#d1d5db;}
+    .filter-bar{background:white;border-bottom:1px solid #e5e7eb;position:sticky;top:73px;z-index:40;box-shadow:0 1px 3px rgba(0,0,0,.1);}
+    .filter-content{padding:1rem 0;display:flex;flex-direction:column;gap:1rem;}
+    @media(min-width:768px){.filter-content{flex-direction:row;}}
+    .search-box{flex:1;position:relative;}
+    .search-box svg{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);width:1.25rem;height:1.25rem;color:#9ca3af;}
+    .search-input{width:100%;padding:.5rem 1rem .5rem 2.5rem;border:1px solid #d1d5db;border-radius:.5rem;font-size:.875rem;}
+    .search-input:focus{outline:none;border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.1);}
+    .filter-select{padding:.5rem 1rem;border:1px solid #d1d5db;border-radius:.5rem;font-size:.875rem;background:white;cursor:pointer;}
+    .filter-select:focus{outline:none;border-color:#dc2626;}
+    .events-section{padding:2rem 0;}
+    .events-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;}
+    .filter-tabs{display:flex;gap:.5rem;flex-wrap:wrap;}
+    .filter-tab{padding:.5rem 1rem;border-radius:.375rem;border:1px solid #d1d5db;background:white;cursor:pointer;font-size:.875rem;font-weight:500;transition:all .2s;}
+    .filter-tab:hover{background:#f9fafb;}
+    .filter-tab.active{background:#dc2626;color:white;border-color:#dc2626;}
+    .event-count{color:#4b5563;font-size:.875rem;}
+    .events-grid{display:grid;grid-template-columns:1fr;gap:1.5rem;}
+    @media(min-width:768px){.events-grid{grid-template-columns:repeat(2,1fr);}}
+    .event-card{background:white;border-radius:.5rem;box-shadow:0 1px 3px rgba(0,0,0,.1);overflow:hidden;transition:transform .3s,box-shadow .3s;}
+    .event-card:hover{transform:translateY(-4px);box-shadow:0 10px 25px -5px rgba(0,0,0,.1);}
+    .event-image{position:relative;height:12rem;background:linear-gradient(to bottom right,#1f2937,#111827);}
+    .event-image img{width:100%;height:100%;object-fit:cover;opacity:.4;}
+    .featured-badge{position:absolute;top:1rem;left:1rem;background:#dc2626;color:white;padding:.25rem .75rem;border-radius:9999px;font-size:.875rem;font-weight:600;}
+    .event-content{padding:1.5rem;}
+    .event-title{font-size:1.5rem;font-weight:700;margin-bottom:1rem;}
+    .fighters-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+    .fighter{text-align:center;}
+    .fighter img{width:5rem;height:5rem;border-radius:50%;margin:0 auto .5rem;object-fit:cover;}
+    .fighter-name{font-weight:600;font-size:.875rem;}
+    .fighter-record{font-size:.75rem;color:#6b7280;}
+    .event-details{margin-bottom:1rem;}
+    .detail-item{display:flex;align-items:center;gap:.5rem;color:#4b5563;font-size:.875rem;margin-bottom:.5rem;}
+    .detail-item svg{width:1rem;height:1rem;flex-shrink:0;}
+    .weight-class{display:inline-block;background:#dbeafe;color:#1e40af;padding:.25rem .5rem;border-radius:.25rem;font-size:.75rem;font-weight:600;}
+    .event-footer{display:flex;align-items:center;justify-content:space-between;padding-top:1rem;border-top:1px solid #e5e7eb;}
+    .price-label{font-size:.75rem;color:#6b7280;}
+    .price{font-size:1.5rem;font-weight:700;color:#dc2626;}
+    .no-results{text-align:center;padding:4rem 0;display:none;}
+    .no-results.show{display:block;}
+    .no-results-icon{background:#f3f4f6;width:6rem;height:6rem;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;}
+    .no-results-icon svg{width:3rem;height:3rem;color:#9ca3af;}
+    .no-results h3{font-size:1.25rem;font-weight:700;margin-bottom:.5rem;}
+    .no-results p{color:#4b5563;margin-bottom:1.5rem;}
+    .btn-outline{background:transparent;color:#374151;border:1px solid #d1d5db;padding:.75rem 1.5rem;}
+    .btn-outline:hover{background:#f9fafb;}
+    .cta-section{background:linear-gradient(rgba(17,24,39,.9),rgba(17,24,39,.9)),url('https://images.unsplash.com/photo-1590556409324-aa1d726e5c3c?w=1200&q=80');background-size:cover;background-position:center;padding:5rem 0;margin-top:3rem;}
+    .cta-content{text-align:center;color:white;}
+    .cta-content h2{font-size:2rem;font-weight:700;margin-bottom:1rem;}
+    .cta-content p{font-size:1.25rem;color:#d1d5db;margin-bottom:2rem;max-width:42rem;margin-left:auto;margin-right:auto;}
+    .cta-buttons{display:flex;flex-direction:column;gap:1rem;justify-content:center;}
+    @media(min-width:640px){.cta-buttons{flex-direction:row;}}
+    .btn-large{padding:.75rem 2rem;font-size:1.125rem;}
+    .btn-white{background:white;color:#111827;font-weight:600;}.btn-white:hover{background:#f3f4f6;}
+    .footer{background:#1f2937;color:#d1d5db;padding:2rem 0;}
+    .footer-content{display:grid;grid-template-columns:1fr;gap:2rem;margin-bottom:2rem;}
+    @media(min-width:768px){.footer-content{grid-template-columns:repeat(4,1fr);}}
+    .footer-brand{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem;}
+    .footer-brand-icon{background:#dc2626;padding:.5rem;border-radius:.25rem;}
+    .footer-brand-icon svg{width:1.5rem;height:1.5rem;color:white;}
+    .footer-brand-text{color:white;font-weight:700;font-size:1.25rem;}
+    .footer-bottom{border-top:1px solid #374151;padding-top:1.5rem;text-align:center;font-size:.875rem;}
+    dialog{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;padding:0;border:none;border-radius:1rem;overflow:hidden;max-width:450px;width:90%;}
+    dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px);}
+    .modal-content{background:white;width:100%;position:relative;}
+    .modal-close{position:absolute;top:1rem;right:1.25rem;color:#9ca3af;background:none;border:none;font-size:1.5rem;cursor:pointer;z-index:60;line-height:1;padding:0;width:2rem;height:2rem;display:flex;align-items:center;justify-content:center;}
+    .modal-body{padding:2rem;}
+    .modal-header{margin-bottom:1.5rem;}
+    .modal-header h2{font-size:1.5rem;font-weight:700;color:#111827;margin-bottom:.5rem;}
+    .modal-header p{color:#6b7280;font-size:.875rem;}
+    .form-group{margin-bottom:1rem;}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+    .form-group label{display:block;font-size:.875rem;font-weight:500;color:#374151;margin-bottom:.5rem;}
+    .form-group input{width:100%;padding:.625rem .875rem;border:1px solid #d1d5db;border-radius:.375rem;font-size:.875rem;}
+    .form-group input:focus{outline:none;border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.1);}
+    .hint{font-size:.75rem;color:#6b7280;margin-top:.25rem;}
+    .checkbox-group{display:flex;align-items:flex-start;gap:.5rem;margin-bottom:1.5rem;}
+    .checkbox-group input[type="checkbox"]{margin-top:.25rem;}
+    .checkbox-group label{font-size:.875rem;color:#4b5563;}
+    .checkbox-group a{color:#dc2626;text-decoration:none;}
+    .checkbox-group a:hover{text-decoration:underline;}
+    .btn-submit{width:100%;padding:.75rem;background:#dc2626;color:white;border:none;border-radius:.375rem;font-size:1rem;font-weight:600;cursor:pointer;transition:background .2s;}
+    .btn-submit:hover{background:#b91c1c;}
+    .divider{display:flex;align-items:center;margin:1.5rem 0;color:#9ca3af;font-size:.875rem;}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:#e5e7eb;}
+    .divider span{padding:0 1rem;}
+    .social-btn{width:100%;padding:.75rem;background:white;border:1px solid #d1d5db;border-radius:.375rem;display:flex;align-items:center;justify-content:center;gap:.5rem;cursor:pointer;font-size:.875rem;color:#374151;transition:background .2s;}
+    .social-btn:hover{background:#f9fafb;}
+    .social-btn img{width:1.25rem;height:1.25rem;}
+    .modal-footer{text-align:center;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid #e5e7eb;font-size:.875rem;color:#6b7280;}
+    .modal-footer button{background:none;border:none;color:#dc2626;cursor:pointer;font-weight:600;}
+    .modal-footer button:hover{text-decoration:underline;}
+    .hidden{display:none!important;}
+  </style>
+</head>
+<body>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-messages">
+        {% for category, message in messages %}
+          <div class="flash-message flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <a href="{{ url_for('index') }}" class="logo-section" style="text-decoration:none;">
+          <div class="logo-icon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div class="logo-text"><h1>Apex Predator</h1><p>Premium Boxing Tickets</p></div>
+        </a>
+        <nav class="nav">
+          <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+          <a href="{{ url_for('fighters') }}" class="nav-link">Fighters</a>
+          <a href="{{ url_for('tickets') }}" class="nav-link active">Tickets</a>
+          <a href="{{ url_for('contact') }}" class="nav-link">Contact Us</a>
+        </nav>
+        <div class="header-actions">
+          {% if user %}
+            <span class="welcome-text">{{ user.first_name }}</span>
+            <a href="{{ url_for('profile') }}" class="btn btn-login" style="text-decoration:none;">My Profile</a>
+            <a href="{{ url_for('logout') }}" class="btn btn-primary" style="text-decoration:none;">Logout</a>
+          {% else %}
+            <button class="btn btn-login" onclick="document.getElementById('loginModal').showModal()">Login</button>
+            <button class="btn btn-primary" onclick="document.getElementById('signupModal').showModal()">Sign Up</button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>Browse Events</h1>
+      <p>Find and book tickets to the best boxing matches</p>
+    </div>
+  </section>
+
+  <section class="filter-bar">
+    <div class="container">
+      <div class="filter-content">
+        <div class="search-box">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search events, fighters, venues..." oninput="applyFilters()">
+        </div>
+        <select id="weightClassFilter" class="filter-select" onchange="applyFilters()">
+          <option value="all">All Weight Classes</option>
+          <option value="Heavyweight">Heavyweight</option>
+          <option value="Middleweight">Middleweight</option>
+          <option value="Light Heavyweight">Light Heavyweight</option>
+          <option value="Welterweight">Welterweight</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="events-section">
+    <div class="container">
+      <div class="events-header">
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="filterEvents('all', this)">All Events</button>
+          <button class="filter-tab" onclick="filterEvents('featured', this)">Featured</button>
+          <button class="filter-tab" onclick="filterEvents('upcoming', this)">Upcoming</button>
+        </div>
+        <div class="event-count"><span id="eventCount">{{ events | length }}</span> events found</div>
+      </div>
+
+      <div id="eventsGrid" class="events-grid">
+        {% for e in events %}
+        <div class="event-card"
+             data-name="{{ e.name | lower }}"
+             data-fighter1="{{ e.fighter1 | lower }}"
+             data-fighter2="{{ e.fighter2 | lower }}"
+             data-venue="{{ e.venue | lower }}"
+             data-featured="{{ 'true' if e.featured else 'false' }}"
+             data-upcoming="{{ 'true' if e.upcoming else 'false' }}"
+             data-weight="{{ e.weight_class }}">
+          <div class="event-image">
+            {% if e.event_image %}
+              <img src="{{ url_for('static', filename='uploads/' + e.event_image) }}" alt="{{ e.name }}">
+            {% else %}
+              <img src="https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?w=600&q=80" alt="Boxing Ring">
+            {% endif %}
+            {% if e.featured %}<span class="featured-badge">FEATURED</span>{% endif %}
+            {% if e.upcoming %}<span class="featured-badge" style="background:#f59e0b;">UPCOMING</span>{% endif %}
+          </div>
+          <div class="event-content">
+            <h3 class="event-title">{{ e.name }}</h3>
+            <div class="fighters-grid">
+              <div class="fighter">
+                {% if e.fighter1_pic %}
+                  <img src="{{ url_for('static', filename='uploads/' + e.fighter1_pic) }}" alt="{{ e.fighter1 }}">
+                {% else %}
+                  <img src="https://images.unsplash.com/photo-1570170609489-43197f518df0?w=400&q=80" alt="{{ e.fighter1 }}">
+                {% endif %}
+                <div class="fighter-name">{{ e.fighter1 }}</div>
+                <div class="fighter-record">{{ e.fighter1_record }}</div>
+              </div>
+              <div class="fighter">
+                {% if e.fighter2_pic %}
+                  <img src="{{ url_for('static', filename='uploads/' + e.fighter2_pic) }}" alt="{{ e.fighter2 }}">
+                {% else %}
+                  <img src="https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?w=400&q=80" alt="{{ e.fighter2 }}">
+                {% endif %}
+                <div class="fighter-name">{{ e.fighter2 }}</div>
+                <div class="fighter-record">{{ e.fighter2_record }}</div>
+              </div>
+            </div>
+            <div class="event-details">
+              <div class="detail-item">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span>{{ e.date }}</span>
+              </div>
+              <div class="detail-item">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                </svg>
+                <span>{{ e.venue }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="weight-class">{{ e.weight_class }}</span>
+              </div>
+            </div>
+            <div class="event-footer">
+              <div>
+                <div class="price-label">Starting from</div>
+                <div class="price">₱{{ e.prices.general }}</div>
+              </div>
+              {% if e.upcoming %}
+                <button class="btn btn-primary" style="background:#f59e0b;cursor:default;" disabled>Coming Soon</button>
+              {% elif user %}
+                <a href="{{ url_for('seats', event_id=e.id) }}" class="btn btn-primary" style="text-decoration:none;">Book Now</a>
+              {% else %}
+                <button class="btn btn-primary" onclick="document.getElementById('loginPromptModal').showModal()">Book Now</button>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div id="noResults" class="no-results">
+        <div class="no-results-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+        <h3>No events found</h3>
+        <p>Try adjusting your search or filters</p>
+        <button class="btn btn-outline" onclick="resetFilters()">Clear All Filters</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-content">
+        <h2>Can't Find What You're Looking For?</h2>
+        <p>Sign up for our newsletter to get notified about new events and exclusive offers</p>
+        <div class="cta-buttons">
+          {% if not user %}
+            <button class="btn btn-primary btn-large" onclick="document.getElementById('signupModal').showModal()">Sign Up Now</button>
+            <button class="btn btn-white btn-large" onclick="document.getElementById('loginModal').showModal()">Login</button>
+          {% else %}
+            <a href="{{ url_for('contact') }}" class="btn btn-white btn-large" style="text-decoration:none;">Contact Us</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <div class="footer-brand">
+            <div class="footer-brand-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <span class="footer-brand-text">Apex Predator</span>
+          </div>
+          <p style="font-size:.875rem;">Your premier destination for boxing event tickets worldwide.</p>
+        </div>
+        <div>
+          <h4 style="color:white;font-weight:700;margin-bottom:1rem;font-size:.875rem;">Quick Links</h4>
+          <ul style="list-style:none;">
+            <li style="margin-bottom:.5rem;"><a href="{{ url_for('tickets') }}" style="color:#d1d5db;text-decoration:none;font-size:.875rem;">Browse Events</a></li>
+            <li style="margin-bottom:.5rem;"><a href="{{ url_for('fighters') }}" style="color:#d1d5db;text-decoration:none;font-size:.875rem;">Fighters</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="color:white;font-weight:700;margin-bottom:1rem;font-size:.875rem;">Support</h4>
+          <ul style="list-style:none;">
+            <li style="margin-bottom:.5rem;"><a href="{{ url_for('contact') }}" style="color:#d1d5db;text-decoration:none;font-size:.875rem;">Contact Us</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="color:white;font-weight:700;margin-bottom:1rem;font-size:.875rem;">Legal</h4>
+          <ul style="list-style:none;">
+            <li style="margin-bottom:.5rem;"><a href="#" style="color:#d1d5db;text-decoration:none;font-size:.875rem;">Terms of Service</a></li>
+            <li style="margin-bottom:.5rem;"><a href="#" style="color:#d1d5db;text-decoration:none;font-size:.875rem;">Privacy Policy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Apex Predator. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  {% if not user %}
+  <dialog id="loginModal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="document.getElementById('loginModal').close()">&times;</button>
+      <div class="modal-body">
+        <div class="modal-header"><h2>Welcome Back</h2><p>Login to access your account and tickets</p></div>
+        <form action="{{ url_for('login') }}" method="POST">
+          <div class="form-group"><label>Email Address</label><input type="email" name="email" placeholder="email@example.com" required></div>
+          <div class="form-group"><label>Password</label><input type="password" name="password" placeholder="Enter your password" required></div>
+          <button type="submit" class="btn-submit">Login</button>
+        </form>
+        <div class="modal-footer">Don't have an account? <button onclick="document.getElementById('loginModal').close();document.getElementById('signupModal').showModal()">Sign up</button></div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="signupModal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="document.getElementById('signupModal').close()">&times;</button>
+      <div class="modal-body">
+        <div class="modal-header"><h2>Create Account</h2><p>Join Apex Predator for exclusive ringside access</p></div>
+        <form action="{{ url_for('signup') }}" method="POST">
+          <div class="form-row">
+            <div class="form-group"><label>First Name</label><input type="text" name="first_name" placeholder="First Name" required></div>
+            <div class="form-group"><label>Last Name</label><input type="text" name="last_name" placeholder="Last Name" required></div>
+          </div>
+          <div class="form-group"><label>Email Address</label><input type="email" name="email" placeholder="email@example.com" required></div>
+          <div class="form-group"><label>Password</label><input type="password" name="password" placeholder="Create a password" required></div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="terms" required>
+            <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</label>
+          </div>
+          <button type="submit" class="btn-submit">Create Account</button>
+        </form>
+        <div class="modal-footer">Already have an account? <button onclick="document.getElementById('signupModal').close();document.getElementById('loginModal').showModal()">Login</button></div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="loginPromptModal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="document.getElementById('loginPromptModal').close()">&times;</button>
+      <div class="modal-body">
+        <div class="modal-header"><h2>Login Required</h2><p>Please log in or sign up to book tickets</p></div>
+        <p style="margin-bottom:1.5rem;color:#4b5563;">You need to be logged in to complete your booking.</p>
+        <div style="display:flex;gap:1rem;">
+          <button class="btn btn-outline" style="flex:1;" onclick="document.getElementById('loginPromptModal').close();document.getElementById('loginModal').showModal()">Login</button>
+          <button class="btn btn-primary" style="flex:1;" onclick="document.getElementById('loginPromptModal').close();document.getElementById('signupModal').showModal()">Sign Up</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  {% endif %}
+
+  <script>
+    var activeTab = 'all';
+
+    function filterEvents(tab, btn) {
+      activeTab = tab;
+      document.querySelectorAll('.filter-tab').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      applyFilters();
+    }
+
+    function applyFilters() {
+      var search = document.getElementById('searchInput').value.toLowerCase();
+      var weight = document.getElementById('weightClassFilter').value;
+      var cards  = document.querySelectorAll('.event-card');
+      var visible = 0;
+
+      cards.forEach(function(card) {
+        var name     = card.dataset.name     || '';
+        var fighter1 = card.dataset.fighter1 || '';
+        var fighter2 = card.dataset.fighter2 || '';
+        var venue    = card.dataset.venue    || '';
+        var featured = card.dataset.featured === 'true';
+        var upcoming = card.dataset.upcoming === 'true';
+        var cardWeight = card.dataset.weight || '';
+
+        var matchSearch = !search || name.includes(search) || fighter1.includes(search) || fighter2.includes(search) || venue.includes(search);
+        var matchWeight = weight === 'all' || cardWeight === weight;
+        var matchTab    = activeTab === 'all'
+                       || (activeTab === 'featured'  && featured)
+                       || (activeTab === 'upcoming'  && upcoming);
+
+        var show = matchSearch && matchWeight && matchTab;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+
+      document.getElementById('eventCount').textContent = visible;
+      document.getElementById('noResults').classList.toggle('show', visible === 0);
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('weightClassFilter').value = 'all';
+      activeTab = 'all';
+      document.querySelectorAll('.filter-tab').forEach(function(b, i){ b.classList.toggle('active', i === 0); });
+      applyFilters();
+    }
+  </script>
+</body>
+</html>

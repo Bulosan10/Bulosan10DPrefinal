@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Select Seat - {{ event.name }}</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f1f5f9;min-height:100vh;}
+    header{background:linear-gradient(to right,#111827,#1f2937);position:sticky;top:0;z-index:50;box-shadow:0 4px 12px rgba(0,0,0,.3);}
+    .hdr{max-width:1280px;margin:0 auto;padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;}
+    .logo{display:flex;align-items:center;gap:.6rem;text-decoration:none;}
+    .logo-icon{background:#dc2626;padding:.45rem;border-radius:.4rem;display:flex;}
+    .logo-icon svg{width:1.4rem;height:1.4rem;color:#fff;}
+    .logo h1{font-size:1.15rem;font-weight:700;color:#fff;line-height:1.1;}
+    .logo p{font-size:.7rem;color:#9ca3af;}
+    .hdr-right{display:flex;align-items:center;gap:.75rem;}
+    .btn-back{display:inline-flex;align-items:center;gap:.4rem;color:#d1d5db;text-decoration:none;font-size:.875rem;padding:.45rem .9rem;border-radius:9999px;border:1px solid rgba(255,255,255,.15);transition:background .2s;}
+    .btn-back:hover{background:rgba(255,255,255,.1);}
+    .btn-profile{display:inline-flex;align-items:center;gap:.45rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:.4rem .9rem .4rem .4rem;border-radius:9999px;text-decoration:none;font-size:.8rem;font-weight:500;}
+    .av{width:1.6rem;height:1.6rem;background:#dc2626;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:#fff;}
+    .flash-wrap{position:fixed;top:72px;right:1.25rem;z-index:200;max-width:360px;}
+    .flash{color:#fff;padding:.85rem 1rem;border-radius:.5rem;margin-bottom:.4rem;font-size:.875rem;animation:sIn .3s ease;}
+    @keyframes sIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+    .flash-success{background:#10b981;}.flash-danger{background:#dc2626;}
+    .page{max-width:1200px;margin:2rem auto;padding:0 1.25rem;display:grid;grid-template-columns:1fr 300px;gap:1.5rem;align-items:start;}
+    .event-banner{background:linear-gradient(135deg,#111827,#7f1d1d);border-radius:.75rem;padding:1.25rem 1.5rem;margin-bottom:1.25rem;color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;}
+    .event-banner h2{font-size:1.2rem;font-weight:800;}
+    .event-banner p{font-size:.8rem;color:#fca5a5;margin-top:.2rem;}
+    .event-meta{display:flex;gap:1.25rem;flex-wrap:wrap;}
+    .meta-item{display:flex;align-items:center;gap:.35rem;font-size:.8rem;color:#d1d5db;}
+    .meta-item svg{width:.9rem;height:.9rem;flex-shrink:0;}
+    .legend{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;}
+    .leg{display:flex;align-items:center;gap:.4rem;font-size:.78rem;color:#374151;}
+    .leg-dot{width:1rem;height:1rem;border-radius:.2rem;}
+    .ld-ringside{background:#fbbf24;border:2px solid #d97706;}
+    .ld-vip{background:#818cf8;border:2px solid #4f46e5;}
+    .ld-general{background:#34d399;border:2px solid #059669;}
+    .ld-booked{background:#e5e7eb;border:2px solid #9ca3af;}
+    .ld-selected{background:#dc2626;border:2px solid #991b1b;}
+    .arena-wrap{background:#fff;border-radius:.75rem;box-shadow:0 1px 4px rgba(0,0,0,.1);padding:1.5rem;overflow-x:auto;}
+    .arena{display:flex;flex-direction:column;align-items:center;gap:.4rem;min-width:620px;}
+    .ring{width:160px;height:90px;background:linear-gradient(135deg,#1f2937,#374151);border:4px solid #dc2626;border-radius:.5rem;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.85rem;letter-spacing:.08em;box-shadow:0 0 0 6px rgba(220,38,38,.15);position:relative;flex-shrink:0;}
+    .ring::before{content:'';position:absolute;inset:6px;border:2px dashed rgba(255,255,255,.2);border-radius:.25rem;}
+    .seat{width:1.9rem;height:1.9rem;border-radius:.3rem;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;transition:transform .15s,box-shadow .15s;border:2px solid transparent;user-select:none;flex-shrink:0;}
+    .seat:hover:not(.booked){transform:scale(1.18);box-shadow:0 4px 10px rgba(0,0,0,.2);}
+    .seat.ringside{background:#fef3c7;border-color:#d97706;color:#92400e;}
+    .seat.vip{background:#ede9fe;border-color:#4f46e5;color:#3730a3;}
+    .seat.general{background:#d1fae5;border-color:#059669;color:#065f46;}
+    .seat.booked{background:#f3f4f6;border-color:#d1d5db;color:#9ca3af;cursor:not-allowed;opacity:.55;}
+    .seat.selected{background:#dc2626!important;border-color:#991b1b!important;color:#fff!important;transform:scale(1.18);box-shadow:0 4px 12px rgba(220,38,38,.4);}
+    .panel{background:#fff;border-radius:.75rem;box-shadow:0 1px 4px rgba(0,0,0,.1);overflow:hidden;position:sticky;top:80px;}
+    .panel-head{background:linear-gradient(135deg,#111827,#7f1d1d);padding:1.25rem 1.5rem;color:#fff;}
+    .panel-head h3{font-size:1rem;font-weight:700;}
+    .panel-head p{font-size:.78rem;color:#fca5a5;margin-top:.2rem;}
+    .panel-body{padding:1.25rem;}
+    .price-table{width:100%;border-collapse:collapse;margin-bottom:1rem;}
+    .price-table th{text-align:left;font-size:.7rem;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;padding:.4rem .5rem;border-bottom:1px solid #f3f4f6;}
+    .price-table td{padding:.5rem;font-size:.85rem;color:#374151;border-bottom:1px solid #f9fafb;}
+    .price-table td:last-child{font-weight:700;color:#dc2626;text-align:right;}
+    .dot{display:inline-block;width:.65rem;height:.65rem;border-radius:.15rem;margin-right:.35rem;vertical-align:middle;}
+    .sel-box{background:#fef2f2;border:1px solid #fecaca;border-radius:.5rem;padding:1rem;margin-bottom:1rem;display:none;}
+    .sel-box.show{display:block;}
+    .sel-row{display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:.35rem;color:#374151;}
+    .sel-row.total{border-top:1px solid #fecaca;padding-top:.5rem;margin-top:.25rem;font-weight:700;color:#dc2626;}
+    .btn-confirm{width:100%;padding:.8rem;background:#dc2626;color:#fff;border:none;border-radius:.5rem;font-weight:700;font-size:.95rem;cursor:pointer;transition:background .2s;}
+    .btn-confirm:hover{background:#b91c1c;}
+    .btn-confirm:disabled{background:#9ca3af;cursor:not-allowed;}
+    .hint-text{font-size:.75rem;color:#9ca3af;text-align:center;margin-top:.5rem;}
+    /* Payment modal */
+    dialog{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;padding:0;border:none;border-radius:1rem;overflow:hidden;max-width:440px;width:92%;}
+    dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px);}
+    .modal-top{background:linear-gradient(135deg,#111827,#7f1d1d);padding:1.25rem 1.5rem;color:#fff;text-align:center;}
+    .modal-top h2{font-size:1.1rem;font-weight:800;}
+    .modal-top p{font-size:.78rem;color:#fca5a5;margin-top:.2rem;}
+    .modal-body{padding:1.25rem;background:#fff;}
+    /* Payment method selector */
+    .pay-methods{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.25rem;}
+    .pay-opt{border:2px solid #e5e7eb;border-radius:.6rem;padding:.9rem;cursor:pointer;text-align:center;transition:all .2s;}
+    .pay-opt:hover{border-color:#dc2626;background:#fef2f2;}
+    .pay-opt.active{border-color:#dc2626;background:#fef2f2;}
+    .pay-opt .pay-icon{font-size:1.6rem;margin-bottom:.3rem;}
+    .pay-opt .pay-name{font-size:.85rem;font-weight:700;color:#111827;}
+    .pay-opt .pay-desc{font-size:.7rem;color:#6b7280;margin-top:.15rem;}
+    .pay-summary{background:#f9fafb;border:1px solid #e5e7eb;border-radius:.5rem;padding:.9rem;margin-bottom:1.25rem;font-size:.85rem;}
+    .pay-summary-row{display:flex;justify-content:space-between;padding:.2rem 0;color:#374151;}
+    .pay-summary-row.total{border-top:1px solid #e5e7eb;margin-top:.4rem;padding-top:.5rem;font-weight:700;color:#dc2626;}
+    .btn-pay{width:100%;padding:.8rem;background:#dc2626;color:#fff;border:none;border-radius:.5rem;font-weight:700;font-size:.95rem;cursor:pointer;transition:background .2s;}
+    .btn-pay:hover{background:#b91c1c;}
+    .btn-cancel-pay{width:100%;padding:.6rem;background:#fff;color:#6b7280;border:1px solid #e5e7eb;border-radius:.5rem;font-size:.85rem;cursor:pointer;margin-top:.5rem;}
+    /* Receipt */
+    .receipt-screen{display:none;}
+    .receipt-screen.show{display:block;}
+    .receipt-top{text-align:center;padding:.75rem 0 1rem;}
+    .receipt-icon{width:3.5rem;height:3.5rem;border-radius:9999px;display:flex;align-items:center;justify-content:center;margin:0 auto .6rem;}
+    .receipt-icon.success{background:#10b981;}
+    .receipt-icon.pending{background:#f59e0b;}
+    .receipt-icon svg{width:1.75rem;height:1.75rem;color:#fff;}
+    .receipt-title{font-size:1.2rem;font-weight:800;color:#111827;}
+    .receipt-subtitle{font-size:.8rem;color:#6b7280;margin-top:.2rem;}
+    .receipt-card{background:#fafafa;border:1px solid #e5e7eb;border-radius:.6rem;padding:1rem;margin:1rem 0;}
+    .rc-brand{text-align:center;margin-bottom:.75rem;padding-bottom:.75rem;border-bottom:2px dashed #e5e7eb;}
+    .rc-brand h3{color:#dc2626;font-size:1rem;font-weight:800;letter-spacing:.08em;}
+    .rc-brand p{font-size:.7rem;color:#9ca3af;}
+    .rc-row{display:flex;justify-content:space-between;padding:.3rem 0;font-size:.82rem;}
+    .rc-row .lbl{color:#6b7280;}
+    .rc-row .val{color:#111827;font-weight:500;text-align:right;max-width:60%;}
+    .rc-row.grand{border-top:2px solid #111827;margin-top:.4rem;padding-top:.6rem;}
+    .rc-row.grand .lbl{font-weight:700;color:#111827;}
+    .rc-row.grand .val{font-weight:800;font-size:1rem;color:#dc2626;}
+    .status-badge{display:inline-block;padding:.2rem .7rem;border-radius:9999px;font-size:.75rem;font-weight:700;}
+    .status-confirmed{background:#d1fae5;color:#065f46;}
+    .status-pending{background:#fef3c7;color:#92400e;}
+    .seat-badge{display:inline-block;background:#dc2626;color:#fff;padding:.2rem .6rem;border-radius:9999px;font-size:.75rem;font-weight:700;}
+    .pending-note{background:#fef3c7;border:1px solid #fcd34d;border-radius:.5rem;padding:.75rem;font-size:.8rem;color:#92400e;margin-bottom:1rem;text-align:center;}
+    .receipt-actions{display:flex;gap:.75rem;}
+    .btn-done{flex:1;padding:.7rem;background:#10b981;border:none;border-radius:.5rem;color:#fff;font-weight:700;cursor:pointer;}
+    .btn-dl{flex:1;padding:.7rem;background:#fff;border:1px solid #d1d5db;border-radius:.5rem;color:#374151;font-weight:600;cursor:pointer;font-size:.85rem;}
+    @media(max-width:900px){.page{grid-template-columns:1fr;}.panel{position:static;}}
+  </style>
+</head>
+<body>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-wrap">
+      {% for cat,msg in messages %}
+        <div class="flash flash-{{cat}}">{{msg}}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<header>
+  <div class="hdr">
+    <a href="{{ url_for('index') }}" class="logo">
+      <div class="logo-icon">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div><h1>Apex Predator</h1><p>Premium Boxing Tickets</p></div>
+    </a>
+    <div class="hdr-right">
+      <a href="{{ url_for('tickets') }}" class="btn-back">
+        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Back to Events
+      </a>
+      <a href="{{ url_for('profile') }}" class="btn-profile">
+        <span class="av">{{ user.first_name[0]|upper }}{{ user.last_name[0]|upper }}</span>
+        {{ user.first_name }}
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+  <div>
+    <div class="event-banner">
+      <div>
+        <h2>{{ event.name }}</h2>
+        <p>{{ event.fighter1 }} vs {{ event.fighter2 }}</p>
+      </div>
+      <div class="event-meta">
+        <div class="meta-item">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          {{ event.date }}
+        </div>
+        <div class="meta-item">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+          </svg>
+          {{ event.venue }}
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="leg"><div class="leg-dot ld-ringside"></div> Ringside - ₱{{ event.prices.ringside }}</div>
+      <div class="leg"><div class="leg-dot ld-vip"></div> VIP - ₱{{ event.prices.vip }}</div>
+      <div class="leg"><div class="leg-dot ld-general"></div> General - ₱{{ event.prices.general }}</div>
+      <div class="leg"><div class="leg-dot ld-booked"></div> Booked</div>
+      <div class="leg"><div class="leg-dot ld-selected"></div> Selected</div>
+    </div>
+
+    <div class="arena-wrap">
+      <div class="arena" id="arena"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h3>Seat Pricing</h3>
+      <p>Click a seat to select it</p>
+    </div>
+    <div class="panel-body">
+      <table class="price-table">
+        <thead><tr><th>Zone</th><th>Price</th></tr></thead>
+        <tbody>
+          <tr><td><span class="dot" style="background:#fbbf24;border:1px solid #d97706;"></span>Ringside</td><td>₱{{ event.prices.ringside }}</td></tr>
+          <tr><td><span class="dot" style="background:#818cf8;border:1px solid #4f46e5;"></span>VIP</td><td>₱{{ event.prices.vip }}</td></tr>
+          <tr><td><span class="dot" style="background:#34d399;border:1px solid #059669;"></span>General</td><td>₱{{ event.prices.general }}</td></tr>
+        </tbody>
+      </table>
+      <div class="sel-box" id="selBox">
+        <div class="sel-row"><span>Seat</span><span id="selSeat">-</span></div>
+        <div class="sel-row"><span>Zone</span><span id="selZone">-</span></div>
+        <div class="sel-row total"><span>Price</span><span id="selPrice">-</span></div>
+      </div>
+      <button class="btn-confirm" id="btnConfirm" disabled onclick="openPaymentModal()">Select a Seat First</button>
+      <p class="hint-text">One seat per booking. Choose your payment method.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<dialog id="paymentModal">
+  <div class="modal-top">
+    <h2>Complete Your Booking</h2>
+    <p>Choose how you'd like to pay</p>
+  </div>
+  <div class="modal-body">
+
+    <!-- Step 1: Choose payment method -->
+    <div class="payment-screen" id="payStep1">
+      <div class="pay-summary" id="paySummary">
+        <div class="pay-summary-row"><span>Event</span><span id="psSeat">-</span></div>
+        <div class="pay-summary-row"><span>Seat</span><span id="psSeatLabel">-</span></div>
+        <div class="pay-summary-row"><span>Zone</span><span id="psZone">-</span></div>
+        <div class="pay-summary-row total"><span>Total</span><span id="psPrice">-</span></div>
+      </div>
+      <p style="font-size:.82rem;font-weight:600;color:#374151;margin-bottom:.6rem;">Select Payment Method</p>
+      <div class="pay-methods">
+        <div class="pay-opt active" id="optCash" onclick="selectPayment('cash')">
+          <div class="pay-icon">💵</div>
+          <div class="pay-name">Cash</div>
+          <div class="pay-desc">Pay at venue</div>
+        </div>
+        <div class="pay-opt" id="optGcash" onclick="selectPayment('gcash')">
+          <div class="pay-icon">📱</div>
+          <div class="pay-name">GCash</div>
+          <div class="pay-desc">via PayMongo</div>
+        </div>
+      </div>
+      <button class="btn-pay" id="btnProceed" onclick="proceedPayment()">Continue</button>
+      <button class="btn-cancel-pay" onclick="document.getElementById('paymentModal').close()">Cancel</button>
+    </div>
+
+    <!-- Step 2: Receipt -->
+    <div class="receipt-screen" id="payStep2">
+      <div class="receipt-top">
+        <div class="receipt-icon" id="rcIcon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <div class="receipt-title" id="rcTitle">Booking Confirmed!</div>
+        <div class="receipt-subtitle" id="rcSubtitle">Your seat has been reserved</div>
+      </div>
+      <div id="rcPendingNote" class="pending-note" style="display:none;">
+        ⚠️ Please bring this receipt and pay at the venue before the event.
+      </div>
+      <div class="receipt-card">
+        <div class="rc-brand"><h3>APEX PREDATOR</h3><p>Official Booking Receipt</p></div>
+        <div class="rc-row"><span class="lbl">Booking Ref</span><span class="val" id="rcRef">-</span></div>
+        <div class="rc-row"><span class="lbl">Booked On</span><span class="val" id="rcDate">-</span></div>
+        <div class="rc-row"><span class="lbl">Event</span><span class="val" id="rcEvent">-</span></div>
+        <div class="rc-row"><span class="lbl">Venue</span><span class="val" id="rcVenue">-</span></div>
+        <div class="rc-row"><span class="lbl">Event Date</span><span class="val" id="rcEvDate">-</span></div>
+        <div class="rc-row"><span class="lbl">Seat</span><span class="val"><span class="seat-badge" id="rcSeat">-</span></span></div>
+        <div class="rc-row"><span class="lbl">Zone</span><span class="val" id="rcZone">-</span></div>
+        <div class="rc-row"><span class="lbl">Payment</span><span class="val" id="rcPayment">-</span></div>
+        <div class="rc-row"><span class="lbl">Status</span><span class="val"><span class="status-badge" id="rcStatus">-</span></span></div>
+        <div class="rc-row grand"><span class="lbl">Total</span><span class="val" id="rcPrice">-</span></div>
+      </div>
+      <div class="receipt-actions">
+        <button class="btn-dl" onclick="window.print()">Print Receipt</button>
+        <button class="btn-done" onclick="document.getElementById('paymentModal').close();location.reload();">Done</button>
+      </div>
+    </div>
+
+  </div>
+</dialog>
+
+<script>
+var EVENT_ID = "{{ event.id }}";
+var EVENT_NAME = "{{ event.name }}";
+var PRICES   = { ringside: {{ event.prices.ringside }}, vip: {{ event.prices.vip }}, general: {{ event.prices.general }} };
+var BOOKED   = new Set({{ booked_seats | tojson }});
+var SIDE_LABELS = { T:'Top', B:'Bottom', L:'Left', R:'Right' };
+var ZONES = [
+  { key:'ringside', label:'Ringside', cls:'ringside' },
+  { key:'vip',      label:'VIP',      cls:'vip'      },
+  { key:'general',  label:'General',  cls:'general'  }
+];
+var selected = null;
+var chosenPayment = 'cash';
+var bookingData = null;
+
+function makeSeat(side, zone, i) {
+  var label = side + '-' + zone.key.toUpperCase() + '-' + i;
+  var el = document.createElement('div');
+  el.className = 'seat ' + zone.cls;
+  el.textContent = i;
+  el.title = SIDE_LABELS[side] + ' ' + zone.label + ' Seat ' + i + ' (₱' + PRICES[zone.key] + ')';
+  el.dataset.label = label;
+  el.dataset.zone  = zone.key;
+  el.dataset.price = PRICES[zone.key];
+  if (BOOKED.has(label)) {
+    el.classList.add('booked');
+  } else {
+    el.addEventListener('click', function(){ selectSeat(el); });
+  }
+  return el;
+}
+
+function buildHorizBlock(side) {
+  var wrap = document.createElement('div');
+  wrap.style.cssText = 'display:flex;flex-direction:column;gap:.3rem;align-items:center;';
+  var zones = (side === 'T') ? [ZONES[2], ZONES[1], ZONES[0]] : [ZONES[0], ZONES[1], ZONES[2]];
+  zones.forEach(function(zone) {
+    var row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:.3rem;';
+    var lbl = document.createElement('div');
+    lbl.style.cssText = 'width:2.2rem;font-size:.6rem;font-weight:700;color:#6b7280;text-align:right;flex-shrink:0;';
+    lbl.textContent = zone.label.slice(0,3).toUpperCase();
+    row.appendChild(lbl);
+    for (var i = 1; i <= 10; i++) row.appendChild(makeSeat(side, zone, i));
+    wrap.appendChild(row);
+  });
+  return wrap;
+}
+
+function buildVertBlock(side) {
+  var wrap = document.createElement('div');
+  wrap.style.cssText = 'display:flex;flex-direction:row;gap:.35rem;align-items:flex-start;';
+  var zoneOrder = (side === 'L') ? [ZONES[2], ZONES[1], ZONES[0]] : [ZONES[0], ZONES[1], ZONES[2]];
+  zoneOrder.forEach(function(zone) {
+    var col = document.createElement('div');
+    col.style.cssText = 'display:flex;flex-direction:column;gap:.3rem;align-items:center;';
+    var lbl = document.createElement('div');
+    lbl.style.cssText = 'font-size:.55rem;font-weight:700;color:#6b7280;text-align:center;margin-bottom:.1rem;';
+    lbl.textContent = zone.label.slice(0,3).toUpperCase();
+    col.appendChild(lbl);
+    for (var i = 1; i <= 10; i++) col.appendChild(makeSeat(side, zone, i));
+    wrap.appendChild(col);
+  });
+  return wrap;
+}
+
+function buildArena() {
+  var arena = document.getElementById('arena');
+  arena.innerHTML = '';
+  arena.appendChild(buildHorizBlock('T'));
+  var mid = document.createElement('div');
+  mid.style.cssText = 'display:flex;align-items:center;gap:1.25rem;margin:.5rem 0;';
+  mid.appendChild(buildVertBlock('L'));
+  var ring = document.createElement('div');
+  ring.className = 'ring';
+  ring.textContent = 'RING';
+  mid.appendChild(ring);
+  mid.appendChild(buildVertBlock('R'));
+  arena.appendChild(mid);
+  arena.appendChild(buildHorizBlock('B'));
+}
+
+function selectSeat(el) {
+  document.querySelectorAll('.seat.selected').forEach(function(s){ s.classList.remove('selected'); });
+  el.classList.add('selected');
+  selected = { label: el.dataset.label, zone: el.dataset.zone, price: parseInt(el.dataset.price) };
+  var names = { ringside:'Ringside Premium', vip:'VIP Ringside', general:'General Admission' };
+  var parts = selected.label.split('-');
+  var sideLabel = SIDE_LABELS[parts[0]] || parts[0];
+  var seatNum = parts[parts.length - 1];
+  var friendlyLabel = sideLabel + ' - Seat ' + seatNum;
+  document.getElementById('selSeat').textContent  = friendlyLabel;
+  document.getElementById('selZone').textContent  = names[selected.zone];
+  document.getElementById('selPrice').textContent = '₱' + selected.price;
+  document.getElementById('selBox').classList.add('show');
+  var btn = document.getElementById('btnConfirm');
+  btn.disabled = false;
+  btn.textContent = 'Book Seat ' + selected.label;
+}
+
+function openPaymentModal() {
+  if (!selected) return;
+  var names = { ringside:'Ringside Premium', vip:'VIP Ringside', general:'General Admission' };
+  var parts = selected.label.split('-');
+  var sideLabel = SIDE_LABELS[parts[0]] || parts[0];
+  var seatNum = parts[parts.length - 1];
+  var friendlyLabel = sideLabel + ' - Seat ' + seatNum;
+  document.getElementById('psSeat').textContent      = EVENT_NAME;
+  document.getElementById('psSeatLabel').textContent = friendlyLabel;
+  document.getElementById('psZone').textContent      = names[selected.zone];
+  document.getElementById('psPrice').textContent     = '₱' + selected.price;
+  chosenPayment = 'cash';
+  selectPayment('cash');
+  showPayStep(1);
+  document.getElementById('paymentModal').showModal();
+}
+
+function selectPayment(method) {
+  chosenPayment = method;
+  document.getElementById('optCash').classList.toggle('active', method === 'cash');
+  document.getElementById('optGcash').classList.toggle('active', method === 'gcash');
+  var btn = document.getElementById('btnProceed');
+  btn.textContent = (method === 'gcash') ? 'Pay via PayMongo →' : 'Continue';
+}
+
+function showPayStep(step) {
+  document.getElementById('payStep1').style.display = step === 1 ? 'block' : 'none';
+  document.getElementById('payStep2').style.display = step === 2 ? 'block' : 'none';
+}
+
+function proceedPayment() {
+  if (chosenPayment === 'gcash') {
+    doPayMongo();
+  } else {
+    doBooking('cash');
+  }
+}
+
+async function doPayMongo() {
+  var btn = document.getElementById('btnProceed');
+  btn.textContent = 'Redirecting to PayMongo...';
+  btn.disabled = true;
+  var res = await fetch('/paymongo/create', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ event_id: EVENT_ID, seat_label: selected.label, ticket_type: selected.zone, payment_method: chosenPayment })
+  });
+  var data = await res.json();
+  if (!res.ok) {
+    alert(data.error || 'PayMongo error. Please try again.');
+    btn.textContent = 'Pay via PayMongo →';
+    btn.disabled = false;
+    return;
+  }
+  window.location.href = data.checkout_url;
+}
+
+async function doBooking(paymentMethod) {
+  var res = await fetch('/book-seat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ event_id: EVENT_ID, seat_label: selected.label, ticket_type: selected.zone, payment_method: paymentMethod })
+  });
+  var data = await res.json();
+  if (!res.ok) {
+    alert(data.error || 'Booking failed. Please try again.');
+    document.getElementById('paymentModal').close();
+    return;
+  }
+  bookingData = data;
+  BOOKED.add(selected.label);
+  document.querySelectorAll('.seat.selected').forEach(function(s){
+    s.classList.remove('selected');
+    s.classList.add('booked');
+    var clone = s.cloneNode(true);
+    s.parentNode.replaceChild(clone, s);
+  });
+
+  // Fill receipt
+  var isPending = data.status === 'Pending';
+  var rcIcon = document.getElementById('rcIcon');
+  rcIcon.className = 'receipt-icon ' + (isPending ? 'pending' : 'success');
+  document.getElementById('rcTitle').textContent    = isPending ? 'Booking Reserved!' : 'Booking Confirmed!';
+  document.getElementById('rcSubtitle').textContent = isPending ? 'Pay at the venue to confirm your seat' : 'Payment received — your seat is secured';
+  document.getElementById('rcPendingNote').style.display = isPending ? 'block' : 'none';
+  document.getElementById('rcRef').textContent    = data.ref;
+  document.getElementById('rcDate').textContent   = data.booked_on;
+  document.getElementById('rcEvent').textContent  = data.event;
+  document.getElementById('rcVenue').textContent  = data.venue;
+  document.getElementById('rcEvDate').textContent = data.date;
+  document.getElementById('rcSeat').textContent   = data.seat;
+  document.getElementById('rcZone').textContent   = data.type;
+  document.getElementById('rcPayment').textContent = paymentMethod === 'gcash' ? 'GCash (PayMongo)' : 'Cash';
+  var statusEl = document.getElementById('rcStatus');
+  statusEl.textContent = data.status;
+  statusEl.className = 'status-badge ' + (isPending ? 'status-pending' : 'status-confirmed');
+  document.getElementById('rcPrice').textContent  = '₱' + data.price;
+
+  selected = null;
+  document.getElementById('selBox').classList.remove('show');
+  var btn = document.getElementById('btnConfirm');
+  btn.disabled = true;
+  btn.textContent = 'Select a Seat First';
+
+  showPayStep(2);
+}
+
+buildArena();
+
+setTimeout(function() {
+  document.querySelectorAll('.flash').forEach(function(el) {
+    el.style.transition = 'opacity .5s';
+    el.style.opacity = '0';
+    setTimeout(function(){ el.remove(); }, 500);
+  });
+}, 4000);
+</script>
+</body>
+</html>
